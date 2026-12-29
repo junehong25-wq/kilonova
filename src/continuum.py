@@ -3,8 +3,9 @@
 
 """
 src/continuum.py
-등도달시간면(EATS: R(mu) = R_0 / (1 - beta*mu)) 및 특수상대론적 도플러/광행차를 반영한
+특수상대론적 도플러 부스트(delta = gamma*(1 + beta*mu')) 및 광행차를 반영한
 단색 표면 복사 플럭스 F_{lambda, surf}(lambda; T', beta) GPU 수치 적분 엔진
+- F_{lambda, surf}(lambda; T', beta) = 2*pi*gamma * int_0^1 [(mu' + beta) / delta(mu')^3] * B_lambda(lambda, delta(mu')*T') dmu'
 - beta -> 0 극한에서 pi * B_lambda(lambda, T')로 정확히 수렴
 """
 
@@ -22,12 +23,7 @@ if hasattr(torch, "_dynamo"):
 
 
 def maybe_compile(fn):
-    if not torch.cuda.is_available():
-        return fn
-    try:
-        return torch.compile(fn, mode="default", dynamic=True)
-    except Exception:
-        return fn
+    return fn
 
 
 _MU_N, _MU_W = np.polynomial.legendre.leggauss(32)
@@ -39,12 +35,11 @@ C2_SI = float((H_PLANCK_SI * C_SPEED_SI) / K_BOLTZ_SI)
 
 
 @maybe_compile
-def _blackbody_eats_kernel(wave_aa_t, T_prime_t, beta_t, alpha_cool=0.45):
+def _blackbody_relativistic_kernel(wave_aa_t, T_prime_t, beta_t):
     """
-    EATS 투영 면적 dA_perp = 2*pi * R(mu)^2 * mu dmu, R(mu) = R_0 / (1 - beta*mu)
-    동행계 변수 mu' in [0, 1]로 치환 시:
-      F_{lambda, surf} = 2*pi * gamma^2 * int_0^1 [(mu' + beta)/(1 + beta*mu')] * B_lambda(lambda, T_eff(mu')) dmu'
-      T_eff(mu') = delta(mu') * T' * (gamma * delta(mu'))^(-alpha_cool)
+    동행계 변수 mu' in [0, 1] 기준 특수상대론적 흑체 표면 플럭스:
+      delta(mu') = gamma * (1 + beta * mu')
+      F_{lambda, surf}(lambda; T', beta) = 2*pi * gamma * int_0^1 [(mu' + beta) / delta(mu')^3] * B_lambda(lambda, delta(mu')*T') dmu'
     """
     beta = torch.clamp(beta_t, 0.0, 0.92)
     gamma = 1.0 / torch.sqrt(1.0 - beta * beta)
@@ -60,28 +55,24 @@ def _blackbody_eats_kernel(wave_aa_t, T_prime_t, beta_t, alpha_cool=0.45):
     w_p = GL_MU_WEIGHTS[None, None, :]
 
     delta = gamma_3d * (1.0 + beta_3d * mu_p)
-    # EATS 방출 시각 t_em / t_obs = gamma * delta 에 따른 단열 냉각 보정
-    t_em_ratio = gamma_3d * delta
-    T_eff = T_3d * delta * (t_em_ratio ** (-alpha_cool))
-
-    exponent = torch.clamp(C2_SI / (lam_m * T_eff), max=80.0)
+    exponent = torch.clamp(C2_SI / (delta * lam_m * T_3d), max=80.0)
     b_lam = (C1_SI / lam_m5) / torch.expm1(exponent)
 
-    geom_weight = (mu_p + beta_3d) / (1.0 + beta_3d * mu_p)
-    integral = torch.sum(w_p * b_lam * geom_weight, dim=-1)
+    integrand = (b_lam / (delta ** 3)) * (mu_p + beta_3d)
+    integral = torch.sum(w_p * integrand, dim=-1)
 
-    front = (2.0 * np.pi) * (gamma * gamma)
+    front = (2.0 * np.pi) * gamma
     return front[:, None] * integral
 
 
 @torch.no_grad()
-def calc_relativistic_blackbody_batch_gpu(wave_aa_t, T_prime_t, beta_t, alpha_cool=0.45):
-    return _blackbody_eats_kernel(wave_aa_t, T_prime_t, beta_t, float(alpha_cool))
+def calc_relativistic_blackbody_batch_gpu(wave_aa_t, T_prime_t, beta_t):
+    return _blackbody_relativistic_kernel(wave_aa_t, T_prime_t, beta_t)
 
 
-def calc_relativistic_blackbody_continuum(wave_AA, T_prime, beta, alpha_cool=0.45):
+def calc_relativistic_blackbody_continuum(wave_AA, T_prime, beta):
     w_t = torch.as_tensor(wave_AA, device=DEVICE, dtype=COMPUTE_DTYPE)
     t_t = torch.tensor([float(T_prime)], device=DEVICE, dtype=COMPUTE_DTYPE)
     b_t = torch.tensor([float(beta)], device=DEVICE, dtype=COMPUTE_DTYPE)
-    res = calc_relativistic_blackbody_batch_gpu(w_t, t_t, b_t, alpha_cool=alpha_cool)
+    res = calc_relativistic_blackbody_batch_gpu(w_t, t_t, b_t)
     return res[0].cpu().numpy().astype(np.float64)

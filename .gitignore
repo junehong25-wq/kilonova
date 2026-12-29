@@ -18,3 +18,40 @@ temp_spectrum.dat
 output_results/**/*.npy
 output_results/**/*.dat
 scripts/output/
+
+# Python / Virtualenv
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Logs & PIDs
+*.log
+*.pid
+
+# Large MCMC chain files (100MB 초과 및 저장소 비대화 방지)
+*.npy
+*.npz
+
+# OS / Editor
+.DS_Store
+
+# Python / Virtualenv
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Logs & PIDs
+*.log
+*.pid
+
+# Large MCMC chains & archives
+*.npy
+*.npz
+*.tar.gz
+repo_dump.txt
+bundle_*.txt
+
+# OS / Editor
+.DS_Store

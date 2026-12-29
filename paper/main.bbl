@@ -1,0 +1,123 @@
+\begin{thebibliography}{}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\href{#1}{#1}}
+\providecommand{\dodoi}[1]{doi:~\href{http://doi.org/#1}{\nolinkurl{#1}}}
+\providecommand{\doeprint}[1]{\href{http://ascl.net/#1}{\nolinkurl{http://ascl.net/#1}}}
+\providecommand{\doarXiv}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{https://arxiv.org/abs/#1}}}
+
+\bibitem[{{Abbott} {et~al.}(2017{\natexlab{a}}){Abbott}, {Abbott}, {Abbott}, {LIGO Scientific Collaboration}, \& {Virgo Collaboration}}]{Abbott2017_GW}
+{Abbott}, B.~P., {Abbott}, R., {Abbott}, T.~D., {LIGO Scientific Collaboration}, \& {Virgo Collaboration}. 2017{\natexlab{a}}, \prl, 119, 161101, \dodoi{10.1103/PhysRevLett.119.161101}
+
+\bibitem[{{Abbott} {et~al.}(2017{\natexlab{b}}){Abbott}, {Abbott}, {Abbott}, {LIGO Scientific Collaboration}, {Virgo Collaboration}, {et~al.}}]{Abbott2017}
+{Abbott}, B.~P., {Abbott}, R., {Abbott}, T.~D., {et~al.} 2017{\natexlab{b}}, \nat, 551, 85, \dodoi{10.1038/nature24471}
+
+\bibitem[{{Arya} {et~al.}(2026){Arya}, {Pognan}, {Jerkstrand}, {Fl{\"o}rs}, {Shingles}, {Sim}, {Bauswein}, \& {Just}}]{Arya2026}
+{Arya}, A., {Pognan}, Q., {Jerkstrand}, A., {et~al.} 2026, \aap.
+\newblock \doarXiv{2604.05812}
+
+\bibitem[{{Cantiello} {et~al.}(2018){Cantiello}, {Jensen}, {Blakeslee}, {Berger}, {Levan}, {Tanvir}, {Raimondo}, {Brocato}, {Alexander}, {Blanchard}, {et~al.}}]{Cantiello2018}
+{Cantiello}, M., {Jensen}, J.~B., {Blakeslee}, J.~P., {et~al.} 2018, \apjl, 854, L31, \dodoi{10.3847/2041-8213/aaad64}
+
+\bibitem[{{Eastman} {et~al.}(1996){Eastman}, {Schmidt}, \& {Kirshner}}]{Eastman1996}
+{Eastman}, R.~G., {Schmidt}, B.~P., \& {Kirshner}, R. 1996, \apj, 466, 911, \dodoi{10.1086/177563}
+
+\bibitem[{{Foreman-Mackey} {et~al.}(2013){Foreman-Mackey}, {Hogg}, {Lang}, \& {Goodman}}]{ForemanMackey2013}
+{Foreman-Mackey}, D., {Hogg}, D.~W., {Lang}, D., \& {Goodman}, J. 2013, \pasp, 125, 306, \dodoi{10.1086/670067}
+
+\bibitem[{{Gelman} \& {Rubin}(1992)}]{Gelman1992}
+{Gelman}, A., \& {Rubin}, D.~B. 1992, Statistical Science, 7, 457, \dodoi{10.1214/ss/1177011136}
+
+\bibitem[{{Gillanders} {et~al.}(2022){Gillanders}, {Smartt}, {Sim}, {Bauswein}, \& {Goriely}}]{Gillanders2022}
+{Gillanders}, J.~H., {Smartt}, S.~J., {Sim}, S.~A., {Bauswein}, A., \& {Goriely}, S. 2022, \mnras, 515, 631, \dodoi{10.1093/mnras/stac1258}
+
+\bibitem[{{Hogg} {et~al.}(2010){Hogg}, {Bovy}, \& {Lang}}]{Hogg2010}
+{Hogg}, D.~W., {Bovy}, J., \& {Lang}, D. 2010, arXiv e-prints.
+\newblock \doarXiv{1008.4686}
+
+\bibitem[{{Hotokezaka} {et~al.}(2019){Hotokezaka}, {Nakar}, {Gottlieb}, {Nissanke}, {Masuda}, {Hallinan}, {Mooley}, \& {Deller}}]{Hotokezaka2019}
+{Hotokezaka}, K., {Nakar}, E., {Gottlieb}, O., {et~al.} 2019, Nature Astronomy, 3, 940, \dodoi{10.1038/s41550-019-0820-1}
+
+\bibitem[{{Hutsemekers} \& {Surdej}(1990)}]{Hutsemekers1990}
+{Hutsemekers}, D., \& {Surdej}, J. 1990, \apj, 361, 367, \dodoi{10.1086/169203}
+
+\bibitem[{{Kasen} {et~al.}(2017){Kasen}, {Metzger}, {Barnes}, {Quataert}, \& {Ramirez-Ruiz}}]{Kasen2017}
+{Kasen}, D., {Metzger}, B., {Barnes}, J., {Quataert}, E., \& {Ramirez-Ruiz}, E. 2017, \nat, 551, 80, \dodoi{10.1038/nature24453}
+
+\bibitem[{{Kirshner} \& {Kwan}(1974)}]{Kirshner1974}
+{Kirshner}, R.~P., \& {Kwan}, J. 1974, \apj, 193, 27, \dodoi{10.1086/153123}
+
+\bibitem[{{McNeill} {et~al.}(2026){McNeill}, {Sim}, {Collins}, {Shingles}, {Damgaard}, {Sneppen}, \& {Gillanders}}]{McNeill2026}
+{McNeill}, F., {Sim}, S.~A., {Collins}, C.~E., {et~al.} 2026, \mnras.
+\newblock \doarXiv{2510.09261}
+
+\bibitem[{{Metzger}(2019)}]{Metzger2019}
+{Metzger}, B.~D. 2019, Living Reviews in Relativity, 23, 1, \dodoi{10.1007/s41114-019-0024-0}
+
+\bibitem[{{Mihalas}(1978)}]{Mihalas1978}
+{Mihalas}, D. 1978, {Stellar Atmospheres}, 2nd edn. (San Francisco, CA: W. H. Freeman and Co.)
+
+\bibitem[{{Mukherjee} {et~al.}(2021){Mukherjee}, {Lavaux}, {Bouchet}, {Jasche}, {Wandelt}, {Nissanke}, {Leclercq}, \& {Hotokezaka}}]{Mukherjee2021}
+{Mukherjee}, S., {Lavaux}, G., {Bouchet}, F.~R., {et~al.} 2021, \mnras, 502, 1136, \dodoi{10.1093/mnras/stab001}
+
+\bibitem[{{Pian} {et~al.}(2017){Pian}, {D'Avanzo}, {Benetti}, {Branchesi}, {Brocato}, {Campana}, {Cappellaro}, {Covino}, {et~al.}}]{Pian2017}
+{Pian}, E., {D'Avanzo}, P., {Benetti}, S., {et~al.} 2017, \nat, 551, 67, \dodoi{10.1038/nature24298}
+
+\bibitem[{{Planck Collaboration} {et~al.}(2020){Planck Collaboration}, {Aghanim}, {Akrami}, {Ashdown}, {Aumont}, {Baccigalupi}, {et~al.}}]{Planck2020}
+{Planck Collaboration}, {Aghanim}, N., {Akrami}, Y., {et~al.} 2020, \aap, 641, A6, \dodoi{10.1051/0004-6361/201833910}
+
+\bibitem[{{Riess} {et~al.}(2022){Riess}, {Yuan}, {Macri}, {Scolnic}, {Brout}, {Casertano}, {Jones}, {Murakami}, {Anand}, {Breuval}, {et~al.}}]{Riess2022}
+{Riess}, A.~G., {Yuan}, W., {Macri}, L.~M., {et~al.} 2022, \apjl, 934, L7, \dodoi{10.3847/2041-8213/ac5c5b}
+
+\bibitem[{{Rybicki} \& {Lightman}(1979)}]{Rybicki1979}
+{Rybicki}, G.~B., \& {Lightman}, A.~P. 1979, {Radiative Processes in Astrophysics} (New York, NY: Wiley-Interscience)
+
+\bibitem[{{Smartt} {et~al.}(2017){Smartt}, {Chen}, {Jerkstrand}, {Coughlin}, {Kankare}, {Sim}, {Fraser}, {Inserra}, {et~al.}}]{Smartt2017}
+{Smartt}, S.~J., {Chen}, T.-W., {Jerkstrand}, A., {et~al.} 2017, \nat, 551, 75, \dodoi{10.1038/nature24303}
+
+\bibitem[{{Sneppen}(2023)}]{Sneppen2023c}
+{Sneppen}, A. 2023, \apj, 955, 44, \dodoi{10.3847/1538-4357/acf200}
+
+\bibitem[{{Sneppen} {et~al.}(2023{\natexlab{a}}){Sneppen}, {Watson}, {Bauswein}, {Just}, {Kocevski}, \& {Sim}}]{Sneppen2023a}
+{Sneppen}, A., {Watson}, D., {Bauswein}, A., {et~al.} 2023{\natexlab{a}}, \nat, 614, 436, \dodoi{10.1038/s41586-022-05616-x}
+
+\bibitem[{{Sneppen} {et~al.}(2024{\natexlab{a}}){Sneppen}, {Watson}, {Damgaard}, {Heintz}, {Vieira}, {Fast}, {Collins}, \& {Sim}}]{Sneppen2024a}
+{Sneppen}, A., {Watson}, D., {Damgaard}, R., {et~al.} 2024{\natexlab{a}}, \aap, 688, A95, \dodoi{10.1051/0004-6361/202348758}
+
+\bibitem[{{Sneppen} {et~al.}(2024{\natexlab{b}}){Sneppen}, {Watson}, {Gillanders}, {Heintz}, {Damgaard}, {Sim}, \& {Collins}}]{Sneppen2024b}
+{Sneppen}, A., {Watson}, D., {Gillanders}, J.~H., {et~al.} 2024{\natexlab{b}}, \aap, 690, A398, \dodoi{10.1051/0004-6361/202450317}
+
+\bibitem[{{Sneppen} {et~al.}(2023{\natexlab{b}}){Sneppen}, {Watson}, {Poznanski}, {Just}, {Bauswein}, \& {Wojtak}}]{Sneppen2023b}
+{Sneppen}, A., {Watson}, D., {Poznanski}, D., {et~al.} 2023{\natexlab{b}}, \aap, 678, A14, \dodoi{10.1051/0004-6361/202346306}
+
+\bibitem[{{Sneppen} {et~al.}(2024{\natexlab{c}}){Sneppen}, {Watson}, {Sim}, {Collins}, \& {Gillanders}}]{Sneppen2024c}
+{Sneppen}, A., {Watson}, D., {Sim}, S.~A., {Collins}, C.~E., \& {Gillanders}, J.~H. 2024{\natexlab{c}}, \aap, 692, A134, \dodoi{10.1051/0004-6361/202451450}
+
+\bibitem[{{Sobolev}(1960)}]{Sobolev1960}
+{Sobolev}, V.~V. 1960, {Moving Envelopes of Stars} (Cambridge, MA: Harvard University Press)
+
+\bibitem[{{Tanaka} {et~al.}(2020){Tanaka}, {Kato}, {Gaigalas}, \& {Kawaguchi}}]{Tanaka2020}
+{Tanaka}, M., {Kato}, D., {Gaigalas}, G., \& {Kawaguchi}, K. 2020, \mnras, 496, 1369, \dodoi{10.1093/mnras/staa1576}
+
+\bibitem[{{Tarumi} {et~al.}(2023){Tarumi}, {Hotokezaka}, {Domoto}, \& {Tanaka}}]{Tarumi2023}
+{Tarumi}, Y., {Hotokezaka}, K., {Domoto}, N., \& {Tanaka}, M. 2023, \mnras, 525, 5951, \dodoi{10.1093/mnras/stad2612}
+
+\bibitem[{{Vehtari} {et~al.}(2021){Vehtari}, {Gelman}, {Simpson}, {Carpenter}, \& {B{\"u}rkner}}]{Vehtari2021}
+{Vehtari}, A., {Gelman}, A., {Simpson}, D., {Carpenter}, B., \& {B{\"u}rkner}, P.-C. 2021, Bayesian Analysis, 16, 667, \dodoi{10.1214/20-BA1221}
+
+\bibitem[{{Vernet} {et~al.}(2011){Vernet}, {Dekker}, {D'Odorico}, {Kaper}, {Kjaergaard}, {Hammer}, {Randich}, {Zerbi}, {et~al.}}]{Vernet2011}
+{Vernet}, J., {Dekker}, H., {D'Odorico}, S., {et~al.} 2011, \aap, 536, A105, \dodoi{10.1051/0004-6361/201117752}
+
+\bibitem[{{Vieira} {et~al.}(2024){Vieira}, {Ruan}, {Haggard}, {Drout}, \& {Fern{\'a}ndez}}]{Vieira2024}
+{Vieira}, N., {Ruan}, J.~J., {Haggard}, D., {Drout}, M.~R., \& {Fern{\'a}ndez}, R. 2024, \apj, 962, 33, \dodoi{10.3847/1538-4357/ad13ee}
+
+\bibitem[{{Vieira} {et~al.}(2026){Vieira}, {Ruan}, {Haggard}, {Drout}, \& {Fern{\'a}ndez}}]{Vieira2026}
+---. 2026, \apj.
+\newblock \doarXiv{2504.10696}
+
+\bibitem[{{Vieira} {et~al.}(2023){Vieira}, {Ruan}, {Haggard}, {Ford}, {Drout}, {Fern{\'a}ndez}, \& {Badnell}}]{Vieira2023}
+{Vieira}, N., {Ruan}, J.~J., {Haggard}, D., {et~al.} 2023, \apj, 944, 123, \dodoi{10.3847/1538-4357/acb147}
+
+\bibitem[{{Watson} {et~al.}(2019){Watson}, {Hansen}, {Selsing}, {Koch}, {Malesani}, {Andersen}, {Fynbo}, {Hjorth}, {Levan}, {Limongi}, {Pian}, {Shoemaker}, {Stanford}, \& {Toft}}]{Watson2019}
+{Watson}, D., {Hansen}, C.~J., {Selsing}, J., {et~al.} 2019, \nat, 574, 497, \dodoi{10.1038/s41586-019-1676-3}
+
+\end{thebibliography}

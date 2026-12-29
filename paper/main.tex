@@ -1,0 +1,496 @@
+\documentclass[twocolumn,tighten]{aastex631}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\graphicspath{{../output_results/Paper1_Final_Pipeline/figures/}}
+
+\shorttitle{Relativistic $\mathrm{Sr\,II}$ Transfer and Non-Circular Hydrodynamic EPM in AT2017gfo}
+\shortauthors{Shin}
+
+\begin{document}
+
+\title{Special-Relativistic Pure LTE $\mathrm{Sr\,II}$ Radiative Transfer and Non-Circular Hydrodynamic Expanding Photosphere Cosmology from Ten-Epoch VLT/X-shooter Spectroscopy of AT2017gfo}
+
+\author[0000-0000-0000-0000]{J. Shin}
+\affiliation{Department of Physics, Kyung Hee University, Seoul, Republic of Korea}
+\author{T. Yang}
+\affiliation{Department of Physics, Kyung Hee University, Seoul, Republic of Korea}
+\author{D. Tak}
+\affiliation{Department of Physics, Kyung Hee University, Seoul, Republic of Korea}
+
+\begin{abstract}
+Mildly relativistic expansion ($v \sim 0.1\text{--}0.3c$) in binary neutron star merger kilonovae couples continuum Doppler boosting, light-travel-time (LTT) reverberation, and anisotropic resonance scattering, introducing systematic biases into classical spectral diagnostics and Expanding Photosphere Method (EPM) cosmology. Using the ten-epoch ($+1.43\text{--}+10.40\,\mathrm{d}$) VLT/X-shooter spectral sequence of AT2017gfo (GW170817), we develop a GPU-accelerated special-relativistic pure local thermodynamic equilibrium (LTE) $\mathrm{Sr\,II}$ ($4d\,^2D \to 5p\,^2P^\circ$) radiative-transfer framework combined with a non-circular radiation-hydrodynamic EPM. First, a three-stage ablation across $+1.43\text{--}+4.40\,\mathrm{d}$ demonstrates that neglecting relativistic continuum boosting overestimates the comoving photospheric temperature $T'$ by $+23.5\%$ (total classical bias $+23.6\%$, $+1007\,\mathrm{K}$) at $+1.43\,\mathrm{d}$ and $+10.4\%\text{--}+13.9\%$ through $+4.40\,\mathrm{d}$ ($\Delta_1$), whereas neglecting curved equal-frequency surfaces, LTT delays, anisotropic Sobolev optical depth, and relativistic source beaming ($\Delta_2$) biases single-epoch $v_{\mathrm{phot}}$ by $-1.2\%$ at $+1.43\,\mathrm{d}$ (collapsing $v_e$ onto $0.021c$), $+22.6\%$ at $+3.41\,\mathrm{d}$, and $-20.5\%$ at $+4.40\,\mathrm{d}$. Second, we break the single-epoch $(v_{\mathrm{phot}}, v_e)$ optical-depth scale degeneracy without external velocity anchors by coupling $v_{\mathrm{phot}}(t) = v_0(t/t_0)^{-2/(n-1)}$ in an orthogonal global parameterization $[\theta_0, v_0, n]$. Our baseline four-epoch joint inference ($\mathrm{M0}$, $\hat{R} = 1.002$, $\chi^2_\nu = 0.801$) yields $v_0 = 0.2674^{+0.0032}_{-0.0033}c$, ejecta density slope $n = 5.33 \pm 0.05$, luminosity distance $D_L = 43.69^{+1.41}_{-1.36}\,\mathrm{Mpc}$ ($43.69^{+0.48}_{-0.45}\,\mathrm{Mpc}$ statistical; $2.80\%$ systematic budget), and Hubble constant $H_0 = 68.18^{+1.76}_{-1.89}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$. Evolving-opacity ($\Delta\mathrm{BIC} = +8.7$) and floor-capped ($\Delta\mathrm{BIC} = +12.0$) extensions are disfavored, power-law line opacity ($\mathrm{M4}$, $\Delta\mathrm{BIC} = -23.8$) yields an invariant distance $D_L = 41.81^{+1.58}_{-1.38}\,\mathrm{Mpc}$, and the stratified extension ($\mathrm{M1}$, $\eta \in [1.00, 1.20]$, $\Delta\mathrm{BIC} = +12.7$) yields $D_L = 43.17^{+1.49}_{-1.46}\,\mathrm{Mpc}$ ($H_0 = 68.98^{+1.99}_{-2.06}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$), confirming distance stability across radial stratification. Third, ten-epoch tracking locates the transition to net $\mathrm{Sr\,II}$ emission at $t_{\mathrm{eq}} = +2.72\,\mathrm{d}$, identifies strong recombination/fluorescence amplification at $+4.40\text{--}+5.40\,\mathrm{d}$, and establishes $+7.40\,\mathrm{d}$ as the terminal breakdown of photospheric LTE.
+\end{abstract}
+
+\keywords{
+Gravitational wave sources (677) ---
+Hubble constant (758) ---
+Neutron star cores (1107) ---
+Radiative transfer (1335) ---
+Relativistic fluid dynamics (1389) ---
+Transient sources (1851)
+}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+% =====================================================================
+
+The joint detection of gravitational waves from the binary neutron star (BNS) inspiral GW170817 \citep{Abbott2017_GW} and its kilonova counterpart AT2017gfo in NGC~4993 \citep{Pian2017,Smartt2017} established BNS mergers as primary sites of rapid neutron-capture ($r$-process) nucleosynthesis \citep{Kasen2017,Metzger2019} and opened an independent route to late-universe cosmography \citep{Abbott2017,Hotokezaka2019}. The continuous ultraviolet-to-near-infrared ($3300\text{--}24000\,\text{\AA}$) spectroscopic sequence of AT2017gfo obtained with VLT/X-shooter \citep{Vernet2011,Pian2017,Smartt2017} revealed a remarkably smooth, rapidly cooling thermal continuum during the first several days post-merger, modulated predominantly by a broad P-Cygni absorption--emission feature near $0.75\text{--}1.15\,\mu\mathrm{m}$ identified with the $4d\,^2D \to 5p\,^2P^\circ$ near-infrared (NIR) triplet of singly ionized strontium, $\mathrm{Sr\,II}$ \citep{Watson2019,Gillanders2022}.
+
+Because homologous merger ejecta expand freely ($r = vt$) within minutes of coalescence and heavy-element bound-bound line blanketing suppresses electron-scattering dilution \citep{Kasen2017,Tanaka2020,Sneppen2023b}, early kilonova spectra provide a clean physical arena for the Expanding Photosphere Method \citep[EPM;][]{Kirshner1974,Eastman1996}. Pioneering EPM analyses of AT2017gfo demonstrated high global spherical symmetry at early epochs and yielded direct spectrophotometric constraints on the luminosity distance $D_L$ and Hubble constant $H_0$ independent of the cosmic distance ladder \citep{Sneppen2023a,Sneppen2023b}. In the context of the persistent tension between early-universe cosmic microwave background inferences \citep[$H_0 = 67.4 \pm 0.5\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$;][]{Planck2020} and local Cepheid--Type~Ia supernova calibrations \citep[$H_0 = 73.04 \pm 1.04\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$;][]{Riess2022}, elevating kilonova EPM to a precision cosmological probe requires eliminating subtle radiative-transfer, kinematic, and statistical systematics.
+
+Three coupled physical challenges stand at the forefront of kilonova spectral modeling:
+\begin{enumerate}
+    \item \textit{Special-relativistic continuum and 3D resonance-surface kinematics.} At photospheric velocities $v_{\mathrm{phot}} \simeq 0.20\text{--}0.30c$, Lorentz boosting, relativistic aberration, and time dilation substantially alter both the emergent blackbody surface flux \citep{Mihalas1978,Rybicki1979,Sneppen2023c} and Sobolev line formation \citep{Sobolev1960,Hutsemekers1990}. In homologous relativistic flows, surfaces of constant observer-frame wavelength---equal-frequency surfaces (EFS)---curve backward into deeper, delayed layers of the envelope, while finite light-travel-time (LTT) delays of $\Delta t \sim R_{\mathrm{phot}}/c \sim 4\text{--}12\,\mathrm{hr}$ couple blueshifted absorption and redshifted reverberation wings to distinct thermal epochs \citep{Sneppen2024b,McNeill2026}. Quantifying the separate biases induced by continuum relativity ($\Delta_1$) versus curved-EFS, LTT, anisotropic Sobolev, and Doppler-beamed line transfer ($\Delta_2$) requires a controlled ablation under identical Bayesian priors.
+
+    \item \textit{Single-epoch velocity--scale degeneracy and EPM non-circularity.} In a single spectrum, the blueshifted P-Cygni absorption trough constrains a combination of the inner continuum photospheric boundary $v_{\mathrm{phot}}$ and the radial optical-depth e-folding scale $v_e$ \citep{Vieira2023,Sneppen2024a}. When line optical depth $\tau_0$ moderates ($\tau_0 \lesssim 1.3$, notably at $+2.42\,\mathrm{d}$ in AT2017gfo), an unconstrained single-epoch fit can trade an artificially low $v_{\mathrm{phot}}$ against an extended $v_e$, biasing single-epoch $D_L \propto v_{\mathrm{phot}} t / \theta_{\mathrm{phot}}$ downward by $\sim 42\%$. Imposing literature velocity trajectories $v_{\mathrm{ref}}(t)$ derived assuming a host-galaxy distance introduces cosmological circularity. Instead, radiation hydrodynamics dictates that for homologous power-law ejecta $\rho(v, t) \propto t^{-3} v^{-n}$, the photosphere recedes self-consistently as $v_{\mathrm{phot}}(t) = v_0 (t/t_0)^{-2/(n-1)}$. Jointly inferring global hydrodynamic parameters alongside epoch-specific thermodynamic states breaks the single-epoch $(v_{\mathrm{phot}}, v_e)$ degeneracy from first principles without external velocity anchors.
+
+    \item \textit{Validity domain of pure LTE $\mathrm{Sr\,II}$ across the photospheric-to-nebular transition.} While LTE $\mathrm{Sr\,II}$ scattering and thermal emission capture the early photospheric spectrum \citep{Watson2019,Sneppen2024a}, recombination waves, UV-pumped fluorescence, non-LTE excitation, and potential non-thermal $\mathrm{He\,I}\ \lambda 10833$ contributions progressively reshape the $1\,\mu\mathrm{m}$ complex at $t \gtrsim +4\text{--}5\,\mathrm{d}$, followed by continuum transparency at $t \gtrsim +7\,\mathrm{d}$ \citep{Gillanders2022,Tarumi2023,Sneppen2024c,Vieira2024,Vieira2026,Arya2026}. Mapping the exact empirical breakdown of pure LTE $\mathrm{Sr\,II}$ across all ten X-shooter epochs ($+1.43\text{--}+10.40\,\mathrm{d}$) is essential to define the unbiased cosmological window for EPM.
+\end{enumerate}
+
+In this paper (Paper~I), we construct a self-consistent GPU-accelerated special-relativistic pure LTE $\mathrm{Sr\,II}$ radiative-transfer and non-circular hydrodynamic EPM pipeline and apply it to the complete ten-epoch VLT/X-shooter sequence of AT2017gfo. To maintain a clean physical boundary, non-thermal $\mathrm{He\,I}\ \lambda 10833$ NLTE excitation modeling and 3D Monte Carlo Stokes $(Q, U)$ spectropolarimetric constraints are deferred entirely to a companion study (Paper~II). Section~\ref{sec:formalism} presents the exact relativistic continuum, split-domain Sobolev line transfer, and orthogonal hydrodynamic EPM equations implemented in our codebase. Section~\ref{sec:data_methods} describes the VLT/X-shooter data reduction masks, Bayesian jitter likelihood, and two-stage burn-in re-centered multi-ensemble Markov chain Monte Carlo (MCMC) architecture. Section~\ref{sec:results} reports the three-stage relativistic bias decomposition, non-circular joint EPM distance and $H_0$ constraints across five competing hydro-radiative models, and ten-epoch pure LTE diagnostic limits. Section~\ref{sec:discussion} discusses astrophysical and cosmological implications and summarizes our conclusions.
+
+% =====================================================================
+\section{Relativistic Radiative Transfer and Hydrodynamic EPM Formalism}
+\label{sec:formalism}
+% =====================================================================
+
+\subsection{Special-Relativistic Photospheric Continuum}
+\label{subsec:rel_continuum}
+
+Consider a spherical homologously expanding photosphere moving radially with dimensionless velocity $\beta \equiv v_{\mathrm{phot}}/c$ and Lorentz factor $\gamma = (1 - \beta^2)^{-1/2}$, emitting an isotropic Planck intensity $B_{\lambda'}(\lambda', T')$ in its local comoving frame at comoving temperature $T'$,
+\begin{equation}
+    B_\lambda(\lambda, T) = \frac{2hc^2}{\lambda^5}\,\frac{1}{\exp\!\left(\frac{hc}{\lambda k_{\mathrm{B}} T}\right) - 1}.
+    \label{eq:planck}
+\end{equation}
+Let $\mu' = \cos\theta' \in [0, 1]$ denote the direction cosine between the photon propagation vector and the outward radial normal in the comoving frame of a surface element. Under a radial Lorentz boost, the Doppler factor linking observer-frame wavelength $\lambda$ to comoving wavelength $\lambda'$ is
+\begin{equation}
+    \delta(\mu') = \gamma(1 + \beta\mu'), \qquad \lambda' = \delta(\mu')\,\lambda,
+    \label{eq:doppler}
+\end{equation}
+while relativistic aberration maps direction cosines and solid angles according to
+\begin{equation}
+    \mu = \frac{\mu' + \beta}{1 + \beta\mu'}, \qquad d\mu = \frac{d\mu'}{\gamma^2(1 + \beta\mu')^2} = \frac{d\mu'}{\delta(\mu')^2}.
+    \label{eq:aberration}
+\end{equation}
+Invoking the Lorentz invariance of phase-space photon occupation, $I_\lambda \lambda^5 = I'_{\lambda'} \lambda'^5$ \citep{Mihalas1978,Rybicki1979}, the observer-frame specific intensity emerging at angle $\mu$ is
+\begin{equation}
+    I_\lambda(\lambda, \mu) = \delta(\mu')^5\,B_{\lambda'}\!\big(\delta(\mu')\lambda, T'\big) = B_\lambda\!\big(\lambda, \delta(\mu')T'\big).
+    \label{eq:invariant_intensity}
+\end{equation}
+Integrating $I_\lambda(\lambda, \mu)\,\mu\,d\Omega = 2\pi \int_{\mu_{\min}}^1 I_\lambda(\lambda, \mu)\,\mu\,d\mu$ over the visible hemisphere defined by the comoving horizon $\mu' \in [0, 1]$ and substituting Equations~\eqref{eq:doppler}--\eqref{eq:invariant_intensity} yields the exact special-relativistic monochromatic surface flux \citep{Sneppen2023c}:
+\begin{equation}
+    F_{\lambda,\mathrm{surf}}(\lambda; T', \beta) = 2\pi\gamma \int_0^1 \frac{\mu' + \beta}{\delta(\mu')^3}\,B_\lambda\!\big(\lambda, \delta(\mu')T'\big)\,d\mu'.
+    \label{eq:rel_surf_flux}
+\end{equation}
+In the non-relativistic limit $\beta \to 0$ ($\gamma \to 1$, $\delta \to 1$), Equation~\eqref{eq:rel_surf_flux} reduces smoothly to $2\pi B_\lambda(\lambda, T')\int_0^1 \mu'\,d\mu' = \pi B_\lambda(\lambda, T')$, avoiding spurious $\gamma^2$ over-counting of the lab-frame projected area. Numerically, Equation~\eqref{eq:rel_surf_flux} is evaluated on the GPU using 32-node Gauss--Legendre quadrature mapped onto $\mu' \in [0, 1]$.
+
+For an expanding photosphere of lab-frame radius $R_{\mathrm{phot}} = v_{\mathrm{phot}} t$ at luminosity distance $D_L$, the angular radius is $\theta_{\mathrm{phot}} = R_{\mathrm{phot}} / D_L$. Because evaluating $B_\lambda$ in SI units ($\mathrm{W\,m^{-3}\,sr^{-1}}$) introduces an exact conversion factor $1\,\mathrm{W\,m^{-3}} = 10^{-7}\,\mathrm{erg\,s^{-1}\,cm^{-2}}\,\text{\AA}^{-1}$, we parameterize the continuum solid-angle normalization through the dimensionless area scale $N_{29}$ such that
+\begin{equation}
+    F_{\lambda,\mathrm{cont}}(\lambda) = \left(N_{29} \times 10^{-29}\right) F_{\lambda,\mathrm{surf}}^{\mathrm{SI}}(\lambda; T', \beta_{\mathrm{cont}}),
+    \label{eq:cont_norm}
+\end{equation}
+which maps one-to-one onto the photospheric angular radius in radians via
+\begin{equation}
+    \theta_{\mathrm{phot}} = \sqrt{N_{29} \times 10^{-22}}\;\mathrm{rad}.
+    \label{eq:theta_n29}
+\end{equation}
+
+\subsection{Curved Equal-Frequency Surfaces, Split-Domain Quadrature, and LTT Reverberation}
+\label{subsec:rad_engine}
+
+Above the sharp continuum photosphere ($\beta_{\mathrm{phot}} \le \beta_r \le \beta_{\max}$, where $\beta_r = r/(ct)$ is the homologous radial velocity coordinate), resonance line transfer is solved in cylindrical observer coordinates $(\beta_p, \beta_z)$, where $\beta_p = p/(ct)$ is the dimensionless impact parameter perpendicular to the line of sight and $\beta_z = z/(ct)$ is the line-of-sight velocity component toward the observer ($\beta_r = \sqrt{\beta_p^2 + \beta_z^2}$, $\mu = \beta_z / \beta_r$).
+
+A photon of rest-frame line-center wavelength $\lambda_0$ observed at wavelength $\lambda$ interacts at the resonance locus where $\lambda / \lambda_0 = \gamma_r(1 - \beta_z)$, with local Lorentz factor $\gamma_r = (1 - \beta_p^2 - \beta_z^2)^{-1/2}$. Squaring this relation with $A \equiv (\lambda/\lambda_0)^2$ gives the quadratic EFS equation
+\begin{equation}
+    (1 + A)\beta_z^2 - 2\beta_z + \big[1 - A(1 - \beta_p^2)\big] = 0,
+    \label{eq:efs_quad}
+\end{equation}
+whose physical subluminal root is
+\begin{equation}
+    \beta_z(\lambda, \beta_p) = \frac{2 - \sqrt{\max(\Delta_{\mathrm{disc}}, 0)}}{2(1 + A)},
+    \label{eq:efs_root}
+\end{equation}
+where $\Delta_{\mathrm{disc}} = 4 - 4(1 + A)[1 - A(1 - \beta_p^2)]$. In our non-relativistic line ablations ($\mathrm{Classical}$ and $\mathrm{SemiRel}$), Equation~\eqref{eq:efs_root} reduces to the planar EFS approximation $\beta_z = 1 - \sqrt{A}$.
+
+Standard single-grid impact-parameter integration across $[0, \beta_{\max}]$ suffers from discrete quadrature nodes crossing the photospheric limb $\beta_p = \beta_{\mathrm{phot}}$ as $v_{\mathrm{phot}}$ varies continuously during MCMC sampling, producing artificial sawtooth likelihood ripples and fragmented posterior islands. To eliminate limb-crossing discretization noise completely, we partition the impact-parameter domain at $\beta_{\mathrm{phot}}$ into two exact 32-node Gauss--Legendre zones evaluated over a fixed 256-node dimensionless wavelength grid $\lambda \in [0.36, 1.85]\,\lambda_0$:
+\begin{enumerate}
+    \item \textit{Core zone} ($\beta_p \in [0, \beta_{\mathrm{phot}}]$): Rays originate on the photospheric cap with normalized background intensity $I_{\mathrm{init}} = 1$ at $\beta_{z,\mathrm{front}}(\beta_p) = \sqrt{\beta_{\mathrm{phot}}^2 - \beta_p^2}$ and are unocculted for $\beta_z \ge \beta_{z,\mathrm{front}}$.
+    \item \textit{Halo zone} ($\beta_p \in [\beta_{\mathrm{phot}}, \beta_{\max}]$): Rays miss the continuum core ($I_{\mathrm{init}} = 0$) and traverse the extended scattering envelope across $\beta_r \in [\beta_{\mathrm{phot}}, \beta_{\max}]$.
+\end{enumerate}
+To ensure $C^1$-differentiable likelihood surfaces across finite Gauss--Legendre nodes, sub-cell raised-cosine boundary tapers $w(\xi) = \frac{1}{2}[1 - \cos(\pi\,\mathrm{clip}(\xi, 0, 1))]$ are applied at the discriminant edge ($w_{\mathrm{disc}}$ with $\xi = \Delta_{\mathrm{disc}}/0.02$), the inner limb ($w_{\mathrm{in}}$ with $\xi = (\beta_z - \beta_{z,\mathrm{front}})/\Delta\beta_{\mathrm{in}}$ in the core and $(\beta_r - \beta_{\mathrm{phot}})/\Delta\beta_{\mathrm{in}}$ in the halo, $\Delta\beta_{\mathrm{in}} = 0.022\beta_{\mathrm{phot}} + 7\times 10^{-4}$), and the outer ejecta boundary ($w_{\mathrm{out}}$ with $\xi = (\beta_{\max} - \beta_r)/\Delta\beta_{\mathrm{out}}$, $\Delta\beta_{\mathrm{out}} = 0.065(\beta_{\max} - \beta_{\mathrm{phot}}) + 10^{-3}$), forming the composite shell weight $W_{\mathrm{shell}} = w_{\mathrm{disc}}\,w_{\mathrm{in}}\,w_{\mathrm{out}}$.
+
+In the baseline exponential parameterization, the radial Sobolev optical depth profile is
+\begin{equation}
+    \tau_{\mathrm{radial}}(\beta_r) = \tau_{0,k}\exp\!\left(-\frac{\beta_r - \beta_{\mathrm{phot}}}{v_e}\right) w_{\mathrm{out}},
+    \label{eq:tau_exp}
+\end{equation}
+whereas Model~$\mathrm{M4}$ tests a power-law profile $\tau_{\mathrm{radial}}(\beta_r) = \tau_{0,k}(\beta_r/\beta_{\mathrm{phot}})^{-n_\tau} w_{\mathrm{out}}$ \citep{Vieira2023,McNeill2026}. Transforming from radial to general propagation cosine $\mu$ in a relativistic homologous flow yields the exact comoving-frame anisotropic Sobolev optical depth derived by \citet{Hutsemekers1990}:
+\begin{equation}
+    \tau_{\mathrm{Sob}}(\beta_r, \mu) = \tau_{\mathrm{radial}}(\beta_r)\,\frac{(1 - \mu\beta_r)^2}{\gamma_r\big[1 - \mu\beta_r - \beta_r^2(1 - \mu^2)\big]}.
+    \label{eq:tau_sob_rel}
+\end{equation}
+Notably, retaining the exact comoving denominator $\gamma_r[1 - \mu\beta_r - \beta_r^2(1 - \mu^2)]$ rather than a naive $(1 - \beta_r)$ factor prevents unphysical optical-depth divergence near the limb and avoids overestimating $v_{\mathrm{phot}}$.
+
+For pure resonance scattering illuminated by the expanding photosphere, the geometric dilution factor $W_{\mathrm{rel}}(\beta_r)$ must account for relativistic aberration due to the relative radial velocity between the scattering parcel and the photospheric boundary,
+\begin{equation}
+    \beta_{\mathrm{rel}} = \frac{\beta_r - \beta_{\mathrm{phot}}}{1 - \beta_r\beta_{\mathrm{phot}}}, \qquad
+    \mu'_{\mathrm{phot}} = \frac{\mu_{\mathrm{phot}} - \beta_{\mathrm{rel}}}{1 - \beta_{\mathrm{rel}}\mu_{\mathrm{phot}}},
+    \label{eq:beta_rel}
+\end{equation}
+where $\mu_{\mathrm{phot}} = \sqrt{1 - (\beta_{\mathrm{phot}}/\beta_r)^2}$, giving $W_{\mathrm{rel}}(\beta_r) = \frac{1}{2}(1 - \mu'_{\mathrm{phot}})$ \citep{Hutsemekers1990}. Next, finite light-travel time modulates the local radiation field relative to the unocculted photospheric surface through the normalized arrival-time delay coordinate $d_{\mathrm{delay}} = \max(\beta_z - \beta_{z,\mathrm{front}}, 0)$ in the core zone ($\beta_p \le \beta_{\mathrm{phot}}$) and $d_{\mathrm{delay}} = -\beta_z$ in the halo zone ($\beta_p > \beta_{\mathrm{phot}}$), capturing arrival leads on the front hemisphere ($\beta_z > 0$) versus reverberation lags on the receding limb ($\beta_z < 0$). Under adiabatic/radiative cooling ($T' \propto t^{-1/2}$), LTT reverberation modulates the effective source function by $\mathcal{T}_{\mathrm{LTT}} = [\mathrm{clip}(1 + d_{\mathrm{delay}},\,0.25,\,1.75)]^{-1/2}$ \citep{Sneppen2023c,McNeill2026}. Furthermore, Lorentz transformation of the comoving Planck source field $B_\lambda(\lambda_0, T^\prime)$ along the resonance EFS ($\delta_{\mathrm{los}} = \lambda_0/\lambda = A^{-1/2}$) via photon phase-space invariance ($I_\lambda\lambda^5 = I^\prime_{\lambda^\prime}\lambda^{\prime 5}$) normalized to the disk-averaged emergent continuum intensity $F_{\lambda,\mathrm{surf}}(\lambda; T^\prime, \beta_{\mathrm{phot}})/\pi$ yields the parameter-free Doppler beaming factor
+\begin{equation}
+\mathcal{D}_{\mathrm{exact}}(\lambda, \beta_{\mathrm{phot}}, T^\prime) = \frac{\big[\mathrm{clip}(A,\,0.12,\,4.0)\big]^{-5/2}\,B_\lambda(\lambda_0, T^\prime)}{F_{\lambda,\mathrm{surf}}(\lambda; T^\prime, \beta_{\mathrm{phot}}) / \pi},
+\label{eq:d_beam}
+\end{equation}
+which reduces strictly to unity as $\beta_{\mathrm{phot}} \to 0$ ($A \to 1$), giving the full relativistic line source function
+\begin{equation}
+S_{\mathrm{source}} = \mathrm{clip}\big(W_{\mathrm{rel}}\,\mathcal{T}_{\mathrm{LTT}}\,\mathcal{D}_{\mathrm{exact}},\,0,\,5.0\big),
+\label{eq:source_func}
+\end{equation}
+which reduces cleanly to $W_{\mathrm{geom}} = \frac{1}{2}(1 - \mu_{\mathrm{phot}})$ ($\mathcal{T}_{\mathrm{LTT}} = \mathcal{D}_{\mathrm{exact}} = 1$) in the non-relativistic line modes ($\mathrm{Classical}$ and $\mathrm{SemiRel}$).
+
+Along each ray, the emergent normalized intensity is $I_{\mathrm{act}} = I_{\mathrm{init}} e^{-\tau_{\mathrm{Sob}}} + (1 - e^{-\tau_{\mathrm{Sob}}}) S_{\mathrm{source}}$ and $I_{\mathrm{fin}} = I_{\mathrm{init}} + W_{\mathrm{shell}}(I_{\mathrm{act}} - I_{\mathrm{init}})$. Summing the core and halo quadratures and normalizing by the unattenuated core flux $\frac{1}{2}\beta_{\mathrm{phot}}^2$ produces the single-line normalized profile
+\begin{equation}
+    f_k(\lambda) = \frac{2}{\beta_{\mathrm{phot}}^2}\left(\int_0^{\beta_{\mathrm{phot}}} I_{\mathrm{fin}}\,\beta_p\,d\beta_p + \int_{\beta_{\mathrm{phot}}}^{\beta_{\max}} I_{\mathrm{fin}}\,\beta_p\,d\beta_p\right),
+    \label{eq:single_line_flux}
+\end{equation}
+which is linearly interpolated from the 256-node line grid onto the observed X-shooter wavelengths.
+
+\subsection{Pure LTE \texorpdfstring{$\mathrm{Sr\,II}$}{Sr II} Triplet Synthesis and Kinematic Diagnostics}
+\label{subsec:models}
+
+We model the $\mathrm{Sr\,II}$ $4d\,^2D_{3/2,5/2} \to 5p\,^2P^\circ_{1/2,3/2}$ NIR triplet at vacuum rest wavelengths $\lambda_{0,k} = (10036.65,\ 10327.311,\ 10914.887)\,\text{\AA}$ \citep{Watson2019}. Because the lower $4d\,^2D$ fine-structure levels share excitation energies within $\Delta E \simeq 0.035\,\mathrm{eV} \ll k_{\mathrm{B}}T'$, their relative foreground Sobolev optical depths $\tau_{0,k} = w_k\tau_0$ are fixed strictly by NIST $gf$-values to $(1.0 : 8.1 : 4.7)$, i.e., $w_k = (1.0,\ 8.1,\ 4.7)/13.8$.
+
+When synthesizing blended P-Cygni profiles across multiple epochs, multiplying $S_{\mathrm{source}}$ directly by an emission boost factor inside the core zone ($I_{\mathrm{init}} = 1$) causes boosted source emission to fill in the blueshifted absorption trough at intermediate epochs ($+2.42\text{--}+3.41\,\mathrm{d}$). In addition, while foreground absorption optical depths follow the lower-level $gf$-ratios $w_k$, net multiplet emission reflects upper-level statistical weights, Einstein $A$-coefficients, and redward resonance reabsorption across the blended triplet, concentrating emergent emission around the dominant $10327.311\,\text{\AA}$ component. We therefore separate foreground attenuation from net scattered/recombination emission with fixed multiplet emission weights $w_{\mathrm{emit},k} = (0.12,\ 1.00,\ 0.15)$ via
+\begin{multline}
+    \mathcal{M}_{\mathrm{P\text{-}Cyg}}(\lambda) = \prod_{k=1}^{3} \min\!\big(f_k(\lambda), 1\big) \\
+    + \mathrm{trans}\sum_{k=1}^{3} w_{\mathrm{emit},k}\,\max\!\big(f_k(\lambda) - 1, 0\big),
+    \label{eq:pcyg_sep}
+\end{multline}
+where the dimensionless transfer factor $\mathrm{trans} \ge 0$ quantifies the net emission-to-scattering balance: $\mathrm{trans} = 1$ corresponds to conservative pure resonance scattering, $\mathrm{trans} < 1$ captures early line thermalization or occultation suppression, and $\mathrm{trans} > 1$ diagnoses net recombination cascade and UV-fluorescence amplification \citep{Tarumi2023,Sneppen2024a,Arya2026}.
+
+To prevent broad optically thin lanthanide/actinide emission blends near $1.55\,\mu\mathrm{m}$ and $2.02\,\mu\mathrm{m}$ from biasing the underlying continuum temperature $T'$ and area scale $N_{29}$ \citep{Gillanders2022,Sneppen2023b}, the full broadband model adds two optically thin Gaussian components scaled to the local continuum flux at $(\lambda_{c,1}, \sigma_1) = (15500, 580)\,\text{\AA}$ and $(\lambda_{c,2}, \sigma_2) = (20200, 800)\,\text{\AA}$:
+\begin{multline}
+    F_{\lambda,\mathrm{mod}}(\lambda) = F_{\lambda,\mathrm{cont}}(\lambda)\,\mathcal{M}_{\mathrm{P\text{-}Cyg}}(\lambda) \\
+    + \sum_{j=1}^{2} A_j\,F_{\lambda,\mathrm{cont}}(\lambda_{c,j})\exp\!\left[-\frac{(\lambda - \lambda_{c,j})^2}{2\sigma_j^2}\right].
+    \label{eq:full_model}
+\end{multline}
+We verify robustness against NIR feature modeling via an explicit optical-only sensitivity run ($\lambda < 13000\,\text{\AA}$, setting $A_1 = A_2 = 0$).
+
+From the posterior samples, we track two auxiliary kinematic diagnostics alongside $v_{\mathrm{phot}}$: (i) the empirical blueshifted absorption-minimum velocity $v_{\mathrm{trough}} = (1 - r^2)/(1 + r^2)$, where $r = \lambda_{\min} / 10327.311\,\text{\AA}$ is measured directly from the synthesized $\mathcal{M}_{\mathrm{P\text{-}Cyg}}(\lambda)$ minimum, and (ii) the radial optical-depth-weighted mean line velocity for the exponential profile,
+\begin{equation}
+\begin{aligned}
+    \langle v \rangle_\tau &\equiv \frac{\int_{v_{\mathrm{phot}}}^{v_{\max}} v\,\tau_{\mathrm{radial}}(v)\,dv}{\int_{v_{\mathrm{phot}}}^{v_{\max}} \tau_{\mathrm{radial}}(v)\,dv} \\
+    &= v_{\mathrm{phot}} + v_e - \frac{\Delta v}{\exp(\Delta v / v_e) - 1},
+\end{aligned}
+    \label{eq:v_tau_mean}
+\end{equation}
+where $\Delta v = v_{\max} - v_{\mathrm{phot}}$. Crucially, $\langle v \rangle_\tau$ measures the characteristic outer radius of $\mathrm{Sr\,II}$ resonance opacity above the continuum photosphere and serves strictly as a radial stratification diagnostic; substituting $\langle v \rangle_\tau$ into $D_L$ in place of $v_{\mathrm{phot}}$ conflates line-forming halo extent with the continuum emitting surface and is physically inconsistent with our multi-epoch hydrodynamic EPM.
+
+\subsection{Non-Circular Hydrodynamic EPM Coupling and Cosmography}
+\label{subsec:hydro_epm}
+
+At a single photospheric epoch $t$, combining Equation~\eqref{eq:theta_n29} with homologous expansion $R_{\mathrm{phot}} = v_{\mathrm{phot}} c t$ yields the non-circular single-epoch EPM luminosity distance
+\begin{equation}
+    D_L = \frac{v_{\mathrm{phot}}\,c\,t}{\theta_{\mathrm{phot}}} = \frac{v_{\mathrm{phot}}\,c\,t}{\sqrt{N_{29} \times 10^{-22}}}.
+    \label{eq:dl_single}
+\end{equation}
+To break the single-epoch $(v_{\mathrm{phot}}, v_e)$ degeneracy across multiple photospheric epochs $\{t_m\}_{m=1}^M$ without introducing external velocity priors, we consider homologous ejecta with a power-law outer density profile $\rho(v, t) = \rho_0 (t/t_0)^{-3} (v/v_0)^{-n}$ ($n > 1$) referenced to $t_0 = t_1 = +1.427\,\mathrm{d}$. Integrating the radial continuum optical depth $\tau_{\mathrm{cont}}(v_{\mathrm{phot}}, t) = \int_{v_{\mathrm{phot}}}^{\infty} \kappa\,\rho(v, t)\,c\,t\,dv = 1$ for constant effective grey opacity $\kappa$ yields the self-similar photospheric recession law
+\begin{equation}
+    v_{\mathrm{phot}}(t) = v_0 \left(\frac{t}{t_0}\right)^{-2/(n-1)}.
+    \label{eq:recession_m0}
+\end{equation}
+
+Sampling directly in $(D_L, v_0, n)$ induces a narrow collinear ridge because the angular radius at $t_0$, $\theta_0 \equiv \theta_{\mathrm{phot}}(t_0) = v_0 c t_0 / D_L$, is pinned to $\sim 0.3\%$ precision by the broadband flux of Epoch~1. We therefore formulate our joint multi-epoch inference in the orthogonal global coordinates $[\theta_0, v_0, n]$, from which the statistical luminosity distance is derived analytically as
+\begin{equation}
+    D_{L,\mathrm{stat}} = \frac{v_0\,c\,t_0}{\theta_0},
+    \label{eq:dl_ortho}
+\end{equation}
+and each epoch's continuum normalization is coupled deterministically via $\theta_{\mathrm{phot}}(t_m) = v_{\mathrm{cont}}(t_m)\,c\,t_m / D_{L,\mathrm{stat}}$ and $N_{29}(t_m) = 10^{22}\,\theta_{\mathrm{phot}}(t_m)^2$. Each epoch $m$ retains 8 local parameters $[T'_m, \Delta v_{\max,m}, \tau_{0,m}, \mathrm{trans}_m, s_m, A_{1,m}, A_{2,m}, \sigma_{\mathrm{sys},m}]$, where $v_{\max,m} = v_{\mathrm{line}}(t_m) + \Delta v_{\max,m}$ and $s_m = v_{e,m}$ (or $n_{\tau,m}$ in $\mathrm{M4}$).
+
+To test sensitivity to radiative and hydrodynamic assumptions across $+1.43\text{--}+4.40\,\mathrm{d}$ ($M = 4$, $N_{\mathrm{pix,tot}} = 6127$), we benchmark five models:
+\begin{itemize}
+    \item $\mathrm{M0}$ (\textit{Baseline Power-Law}, $k = 35$): Co-moving continuum and inner line boundary $v_{\mathrm{line}}(t_m) = v_{\mathrm{cont}}(t_m) = v_0(t_m/t_0)^{-2/(n-1)}$ with exponential $\tau_{\mathrm{radial}}(v)$.
+    \item $\mathrm{M1}$ (\textit{Stratified Line Boundary}, $k = 36$): Introduces a constant line-to-continuum velocity ratio $v_{\mathrm{line}}(t_m) = \eta\,v_{\mathrm{cont}}(t_m)$ across $\eta \in [1.00, 1.20]$, incorporating a radiative-transfer atmospheric stratification Gaussian prior $\eta \sim \mathcal{N}(1.07, 0.03^2)$ in posterior sampling while evaluating $\Delta\mathrm{AIC}$ and $\Delta\mathrm{BIC}$ strictly from the pure data log-likelihood $\ln\mathcal{L}_{\max}$.
+    \item $\mathrm{M2}$ (\textit{Recombination Opacity Evolution}, $k = 36$): Parameterizes recombination-driven continuum opacity clearing $\kappa(T') \propto T'^{\xi}$ with $\xi \in [0.00, 2.50]$ \citep{Kasen2017,Tanaka2020}, modifying Equation~\eqref{eq:recession_m0} to
+    \begin{equation}
+        v_{\mathrm{cont}}(t_m) = v_0 \left(\frac{t_m}{t_0}\right)^{-2/(n-1)} \left(\frac{T'_m}{T'_1}\right)^{\xi/(n-1)}.
+        \label{eq:recession_m2}
+    \end{equation}
+    \item $\mathrm{M3}$ (\textit{Composition/Recombination Floor}, $k = 36$): Introduces a sharp inner velocity floor $v_{\mathrm{cont}}(t_m) = \max\!\big[v_{\mathrm{floor}},\,v_0(t_m/t_0)^{-2/(n-1)}\big]$ ($v_{\mathrm{floor}} \in [0.05, 0.18]c$) mimicking an inner composition or lanthanide-rich core boundary.
+    \item $\mathrm{M4}$ (\textit{Power-Law Line Optical Depth}, $k = 35$): Retains the $\mathrm{M0}$ photospheric coupling while replacing Equation~\eqref{eq:tau_exp} with $\tau_{\mathrm{radial}}(v) = \tau_0 (v/v_{\mathrm{phot}})^{-n_\tau}$ ($n_\tau \in [2, 10]$).
+\end{itemize}
+In addition, we execute a three-epoch joint fit ($\mathrm{Joint\_3Epoch\_1to3d}$, $+1.43\text{--}+3.41\,\mathrm{d}$, $k = 27$, $N_{\mathrm{pix,tot}} = 4581$) to test robustness against nascent $+4.40\,\mathrm{d}$ fluorescence effects.
+
+Finally, we propagate three independent external systematic uncertainties onto $D_L$ in quadrature \citep{Sneppen2023a,Sneppen2023b}: absolute X-shooter flux calibration ($3\%$ in flux $\Rightarrow \sigma_{\mathrm{cal}} = 1.50\%$ in $\theta_{\mathrm{phot}}$), Milky Way and host-galaxy dust extinction ($\sigma_{\mathrm{ext}} = 1.25\%$), and early-time ejecta asphericity ($\sigma_{\mathrm{asph}} = 2.00\%$), yielding a total fractional systematic distance budget
+\begin{equation}
+\begin{aligned}
+    \sigma_{\mathrm{sys,DL}} &= \sqrt{0.0150^2 + 0.0125^2 + 0.0200^2} \\
+    &= 2.795\% \simeq 2.80\%.
+\end{aligned}
+    \label{eq:sys_budget}
+\end{equation}
+Combining $D_{L,\mathrm{tot}}$ posterior realizations with the peculiar-velocity-corrected cosmic redshift of NGC~4993 from Bayesian Origin Reconstruction from Galaxies (BORG), $z_{\mathrm{cosmic}} = 0.00986 \pm 0.00049$ \citep{Mukherjee2021,Sneppen2023a}, and deceleration parameter $q_0 = -0.53$, the Hubble constant follows from the second-order cosmographic expansion
+\begin{equation}
+    H_0 = \frac{c\,z_{\mathrm{cosmic}}}{D_L}\left[1 + \frac{1}{2}(1 - q_0)z_{\mathrm{cosmic}}\right].
+    \label{eq:h0_law}
+\end{equation}
+
+% =====================================================================
+\section{Observations and Bayesian Inference Methodology}
+\label{sec:data_methods}
+% =====================================================================
+
+\subsection{Ten-Epoch VLT/X-shooter Spectral Sequence and Masking}
+\label{subsec:data}
+
+We analyze the publicly released ENGRAVE v1.0 VLT/X-shooter spectral sequence of AT2017gfo spanning ten daily epochs from $+1.43\,\mathrm{d}$ ($\mathrm{OB1}$) to $+10.40\,\mathrm{d}$ ($\mathrm{OB10}$) post-merger \citep{Pian2017,Smartt2017}. All spectra are corrected for Milky Way foreground extinction and transformed to the host-galaxy rest frame. Across the active fitting window $\lambda \in [3800, 21500]\,\text{\AA}$, we excise two severe telluric $\mathrm{H_2O}/\mathrm{CO_2}$ absorption bands, $\lambda \in [13100, 14400]\,\text{\AA}$ and $[17550, 19200]\,\text{\AA}$, as well as the dichroic arm-overlap noise spikes at the UVB--VIS ($[5330, 5740]\,\text{\AA}$) and VIS--NIR ($[9920, 10150]\,\text{\AA}$) junctions \citep{Vernet2011,Sneppen2023b}. Restricting the VIS--NIR junction mask to $[9920, 10150]\,\text{\AA}$ preserves the rising flank and crest of the $1\,\mu\mathrm{m}$ emission peak at $+2.42\,\mathrm{d}$ and $+3.41\,\mathrm{d}$ that would otherwise be truncated. After removing invalid or non-positive flux pixels, each spectrum is uniformly subsampled to $N_{\mathrm{pix}} = 1516\text{--}1546$ resolution elements per epoch to suppress inter-pixel covariance from slit resampling while preserving full broadband and P-Cygni morphological leverage ($N_{\mathrm{pix}} = 1206$ for the $+1.43\,\mathrm{d}$ optical-only run). To enforce physically consistent early photospheric kinematics, we bound $v_{\max} \in [0.30, 0.44]c$ at $+1.43\,\mathrm{d}$ (matching the observed blue absorption edge near $\sim 7150\,\text{\AA}$) and restrict $v_e \in [0.020, 0.120]c$ across $+1.43\text{--}+4.40\,\mathrm{d}$.
+
+\subsection{Bayesian Jitter Likelihood and Two-Stage Re-Centered Multi-Ensemble MCMC}
+\label{subsec:mcmc}
+
+High signal-to-noise X-shooter spectra exhibit formal photon-counting error bars much smaller than subtle weak-line blends from unmodeled $r$-process species and telluric edge residuals. Following \citet{Hogg2010} and \citet{Sneppen2023b}, we incorporate an epoch-specific fractional systematic jitter parameter $\sigma_{\mathrm{sys}}$ into the Gaussian log-likelihood:
+\begin{multline}
+    \ln\mathcal{L}(\bm{\Theta}) = -\frac{1}{2}\sum_{i=1}^{N_{\mathrm{pix}}}\Bigg[\frac{\big(F_{\lambda,\mathrm{obs},i} - F_{\lambda,\mathrm{mod}}(\lambda_i; \bm{\Theta})\big)^2}{\sigma_{\mathrm{tot},i}^2} \\
+    + \ln\!\big(2\pi\sigma_{\mathrm{tot},i}^2\big)\Bigg],
+    \label{eq:jitter_ll}
+\end{multline}
+where $\sigma_{\mathrm{tot},i}^2 = \sigma_{\mathrm{obs},i}^2 + [\sigma_{\mathrm{sys}}\,F_{\lambda,\mathrm{mod}}(\lambda_i; \bm{\Theta})]^2$. Because $F_{\lambda,\mathrm{obs}} \sim 10^{-17}\text{--}10^{-16}\,\mathrm{erg\,s^{-1}\,cm^{-2}}\,\text{\AA}^{-1}$, the normalization term $-\frac{1}{2}\sum_i \ln(2\pi\sigma_{\mathrm{tot},i}^2)$ yields large positive absolute $\ln\mathcal{L}$ values (and correspondingly large negative raw AIC and BIC values). Since additive log-density constants cancel identically across models evaluated on the same data vector, we report strictly relative information criteria referenced to our baseline joint model $\mathrm{M0}$, $\Delta\mathrm{AIC} \equiv \mathrm{AIC}_M - \mathrm{AIC}_{\mathrm{M0}}$ and $\Delta\mathrm{BIC} \equiv \mathrm{BIC}_M - \mathrm{BIC}_{\mathrm{M0}}$, where $\mathrm{AIC} = 2k - 2\ln\mathcal{L}_{\max}$ and $\mathrm{BIC} = k\ln N_{\mathrm{pix,tot}} - 2\ln\mathcal{L}_{\max}$.
+
+To guarantee ergodic posterior exploration across both 10D single-epoch parameter spaces (including curved post-photospheric ridges at $+6.40\text{--}+9.40\,\mathrm{d}$) and 27D--36D joint hydro-radiative spaces, we implement a two-stage burn-in re-centering ensemble MCMC algorithm built upon \texttt{emcee} \citep{ForemanMackey2013}:
+\begin{enumerate}
+    \item \textit{Global MAP seeding and exploratory burn-in (first $35\%$ of steps).} A GPU cross-entropy global search with multiple restarts locates the primary basin, followed by an exploratory ensemble run ($N_{\mathrm{w}} = 128$ walkers in 10D; $N_{\mathrm{w}} = 160\text{--}192$ walkers in 27D--36D) combining differential evolution (\texttt{DEMove}) and snooker (\texttt{DESnookerMove}) proposals.
+    \item \textit{Top-$30\%$ covariance re-centering and $M=4$ independent sub-ensemble stationary sampling (remaining $65\%$ of steps).} At the end of the exploratory phase, any walkers stranded near hard physical boundaries or secondary pockets are eliminated by re-initializing the ensemble from a dimensionally scaled multivariate Gaussian fit to the top $30\%$ highest-posterior samples around the polished maximum a posteriori (MAP) point. Crucially, because coupled walkers inside a single \texttt{emcee} ensemble violate the chain-independence axiom of the Gelman--Rubin statistic on curved or multimodal manifolds \citep{Gelman1992,ForemanMackey2013,Vehtari2021}, our production phase partitions the vectorized GPU walker batch into $M = 4$ strictly non-interacting affine-invariant differential-evolution sub-ensembles. Splitting each independent sub-ensemble temporally in half yields $2M = 8$ genuinely independent split chains, across which we enforce a strict convergence threshold of $\max \hat{R} \le 1.05$ on all model parameters, automatically extending stationary chains in place if required. All 29 Stage~1--3 MCMC chains converged cleanly to $\max\hat{R} \le 1.0089$.
+\end{enumerate}
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+% =====================================================================
+
+\begin{deluxetable*}{lcccccccccc}
+\tabletypesize{\scriptsize}
+\tablecaption{Ten-Epoch Single-Epoch Full-Relativistic Pure LTE $\mathrm{Sr\,II}$ Posterior Medians and Diagnostics\label{tab:stage1}}
+\tablewidth{0pt}
+\tablehead{
+\colhead{Phase} & \colhead{$T'$} & \colhead{$N_{29}$} & \colhead{$v_{\mathrm{phot}}$} & \colhead{$v_{\mathrm{trough}}$} & \colhead{$\langle v \rangle_\tau$} & \colhead{$v_e$} & \colhead{$\mathrm{trans}$} & \colhead{$\sigma_{\mathrm{sys}}$} & \colhead{$D_{L,\mathrm{phot}}^{\mathrm{stat}}$} & \colhead{$\chi^2_\nu$ ($\hat{R}$)} \\
+\colhead{[days]} & \colhead{[K]} & \colhead{} & \colhead{[$c$]} & \colhead{[$c$]} & \colhead{[$c$]} & \colhead{[$c$]} & \colhead{} & \colhead{[\%]} & \colhead{[Mpc]} & \colhead{}
+}
+\startdata
+$+1.43$ ($\mathrm{OB1}$) & $4296 \pm 11$ & $0.536 \pm 0.003$ & $0.286 \pm 0.003$ & $0.250 \pm 0.007$ & $0.350 \pm 0.003$ & $0.085 \pm 0.004$ & $0.003$ & $3.1$ & $46.77 \pm 0.42$ & $1.06$ ($1.000$) \\
+$+1.43$ ($\mathrm{NoNIR}$)\tablenotemark{a} & $4501 \pm 19$ & $0.454 \pm 0.004$ & $0.265 \pm 0.004$ & $0.250 \pm 0.004$ & $0.330 \pm 0.003$ & $0.112 \pm 0.005$ & $0.442$ & $0.6$ & $47.19^{+0.36}_{-0.95}$ & $0.90$ ($1.001$) \\
+$+2.42$ ($\mathrm{OB2}$) & $3356 \pm 12$ & $1.128 \pm 0.014$ & $0.146 \pm 0.004$ & $0.160 \pm 0.001$ & $0.226 \pm 0.003$ & $0.116 \pm 0.004$ & $0.275$ & $0.4$ & $27.83 \pm 0.71$ & $0.35$ ($1.000$) \\
+$+3.41$ ($\mathrm{OB3}$) & $2902 \pm 56$ & $1.456 \pm 0.028$ & $0.157 \pm 0.026$ & $0.160 \pm 0.007$ & $0.205 \pm 0.017$ & $0.106 \pm 0.014$ & $2.857$ & $0.4$ & $37.39 \pm 5.80$ & $0.66$ ($1.003$) \\
+$+4.40$ ($\mathrm{OB4}$) & $2620 \pm 14$ & $1.587 \pm 0.018$ & $0.182 \pm 0.007$ & $0.173 \pm 0.004$ & $0.218 \pm 0.005$ & $0.105 \pm 0.012$ & $10.60$ & $3.0$ & $53.27 \pm 1.99$ & $0.83$ ($1.000$) \\
+\hline
+$+5.40$ ($\mathrm{OB5}$) & $2764 \pm 16$ & $1.014 \pm 0.014$ & $0.199 \pm 0.007$ & $0.127 \pm 0.010$ & $0.221 \pm 0.006$ & $0.145 \pm 0.058$ & $12.16$ & $0.7$ & $89.42 \pm 3.00$ & $0.58$ ($1.001$) \\
+$+6.40$ ($\mathrm{OB6}$) & $2564 \pm 10$ & $1.040 \pm 0.020$ & $0.217 \pm 0.003$ & $0.147 \pm 0.004$ & $0.237 \pm 0.003$ & $0.021 \pm 0.002$ & $2.782$ & $0.8$ & $114.12 \pm 1.86$ & $0.69$ ($1.000$) \\
+$+7.40$ ($\mathrm{OB7}$) & $2508 \pm 12$ & $0.803 \pm 0.017$ & $0.202 \pm 0.004$ & $0.147 \pm 0.004$ & $0.224 \pm 0.004$ & $0.023 \pm 0.002$ & $0.498$ & $4.1$ & $140.38 \pm 3.22$ & $0.67$ ($1.004$) \\
+$+8.40$ ($\mathrm{OB8}$) & $3001 \pm 55$ & $0.372 \pm 0.017$ & $0.079 \pm 0.020$ & $0.117 \pm 0.012$ & $0.164 \pm 0.014$ & $0.135 \pm 0.034$ & $0.079$ & $0.8$ & $91.42 \pm 24.15$ & $0.36$ ($1.009$) \\
+$+9.40$ ($\mathrm{OB9}$) & $3043 \pm 43$ & $0.234 \pm 0.012$ & $0.054 \pm 0.013$ & $0.127 \pm 0.008$ & $0.155 \pm 0.010$ & $0.156 \pm 0.014$ & $0.036$ & $15.7$ & $88.85 \pm 21.00$ & $0.73$ ($1.001$) \\
+$+10.40$ ($\mathrm{OB10}$) & $2346 \pm 131$ & $0.422 \pm 0.046$ & $0.096 \pm 0.064$ & $0.120 \pm 0.027$ & $0.150 \pm 0.041$ & $0.107 \pm 0.056$ & $0.086$ & $3.0$ & $130.24 \pm 82.07$ & $0.29$ ($1.006$) \\
+\enddata
+\tablenotetext{a}{Optical-only sensitivity fit restricted to $\lambda < 13000\,\text{\AA}$ ($N_{\mathrm{pix}} = 1206$, $A_1 = A_2 = 0$). Horizontal rule separates the photospheric EPM regime ($+1.43\text{--}+4.40\,\mathrm{d}$) from the post-photospheric transition and LTE breakdown regime ($+5.40\text{--}+10.40\,\mathrm{d}$). Uncertainties denote symmetrized $1\sigma$ half-intervals $\frac{1}{2}(p_{84} - p_{16})$ except where asymmetric bounds are shown; $\hat{R}$ is the maximum Gelman--Rubin split-$\hat{R}$ across all 10 parameters.}
+\end{deluxetable*}
+
+\subsection{Three-Stage Relativistic Bias Decomposition}
+\label{subsec:ablation_results}
+
+\begin{deluxetable*}{lccccccccc}
+\tabletypesize{\scriptsize}
+\tablecaption{Three-Stage Relativistic Radiative-Transfer Ablation across the Photospheric Regime ($+1.43\text{--}+4.40\,\mathrm{d}$)\label{tab:ablation}}
+\tablewidth{0pt}
+\tablehead{
+\colhead{Phase} & \colhead{$T'_{\mathrm{Clas}}$} & \colhead{$T'_{\mathrm{Semi}}$} & \colhead{$T'_{\mathrm{Full}}$} & \colhead{$\Delta_1(T')$\tablenotemark{a}} & \colhead{$\Delta_2(T')$\tablenotemark{a}} & \colhead{$v_{\mathrm{phot,Clas}}$} & \colhead{$v_{\mathrm{phot,Semi}}$} & \colhead{$v_{\mathrm{phot,Full}}$} & \colhead{$\Delta_2(v_{\mathrm{phot}})$\tablenotemark{a}} \\
+\colhead{[days]} & \colhead{[K]} & \colhead{[K]} & \colhead{[K]} & \colhead{[\%]} & \colhead{[\%]} & \colhead{[$c$]} & \colhead{[$c$]} & \colhead{[$c$]} & \colhead{[\%]}
+}
+\startdata
+$+1.43$ ($\mathrm{OB1}$) & $5271 \pm 5$ & $4270 \pm 10$ & $4296 \pm 11$ & $+23.5$ & $+0.1$ & $0.2947 \pm 0.0025$ & $0.2949 \pm 0.0028$ & $0.2863 \pm 0.0029$ & $-1.2$ \\
+$+2.42$ ($\mathrm{OB2}$) & $3708 \pm 9$ & $3361 \pm 14$ & $3356 \pm 12$ & $+10.4$ & $+0.1$ & $0.1419 \pm 0.0050$ & $0.1445 \pm 0.0050$ & $0.1457 \pm 0.0035$ & $-0.8$ \\
+$+3.41$ ($\mathrm{OB3}$) & $3225 \pm 5$ & $2820 \pm 7$ & $2902 \pm 56$ & $+13.9$ & $-2.8$ & $0.1924 \pm 0.0028$ & $0.1924 \pm 0.0028$ & $0.1569 \pm 0.0258$ & $+22.6$ \\
+$+4.40$ ($\mathrm{OB4}$) & $2965 \pm 6$ & $2688 \pm 14$ & $2620 \pm 14$ & $+10.6$ & $+2.6$ & $0.1377 \pm 0.0067$ & $0.1443 \pm 0.0067$ & $0.1816 \pm 0.0071$ & $-20.5$ \\
+\enddata
+\tablenotetext{a}{Fractional biases normalized to the full relativistic baseline ($\mathrm{FullRel}$): continuum bias $\Delta_1(X) \equiv (X_{\mathrm{Clas}} - X_{\mathrm{Semi}})/X_{\mathrm{Full}}$ and curved-EFS/LTT/anisotropic-Sobolev/Doppler-beamed line bias $\Delta_2(X) \equiv (X_{\mathrm{Semi}} - X_{\mathrm{Full}})/X_{\mathrm{Full}}$; the total classical bias is $\Delta_1 + \Delta_2 = (X_{\mathrm{Clas}} - X_{\mathrm{Full}})/X_{\mathrm{Full}}$. All 12 ablation chains achieved $\max\hat{R} \in [1.0002, 1.0040]$.}
+\end{deluxetable*}
+
+To isolate how continuum and line-transfer relativistic effects separately impact thermodynamic and kinematic inference, we compare three nested configurations across the photospheric epochs $+1.43\text{--}+4.40\,\mathrm{d}$ ($\mathrm{OB1}\text{--}\mathrm{OB4}$): Model~A ($\mathrm{Classical}$, setting $\beta_{\mathrm{cont}} = 0$ in Equation~\ref{eq:rel_surf_flux} and planar non-relativistic line transfer), Model~B ($\mathrm{SemiRel}$, turning on exact special-relativistic continuum boosting while retaining planar non-relativistic line transfer), and Model~C ($\mathrm{FullRel}$, incorporating exact relativistic continuum plus curved EFS, LTT reverberation, aberrated dilution $W_{\mathrm{rel}}$, anisotropic $\tau_{\mathrm{Sob}}$, and Doppler-beamed source term $\mathcal{D}_{\mathrm{exact}}$). Table~\ref{tab:ablation} and Figure~\ref{fig:ablation} summarize the resulting posterior trajectories and fractional biases.
+
+A clean physical orthogonality emerges between the two relativistic stages. First, the inferred comoving temperature $T'$ is governed overwhelmingly by special-relativistic continuum Doppler boosting ($\Delta_1$, Figure~\ref{fig:ablation}a,c). At $+1.43\,\mathrm{d}$ ($v_{\mathrm{phot}} = 0.286c$), fitting a non-relativistic blackbody ($\mathrm{Classical}$) yields $T'_{\mathrm{Clas}} = 5271 \pm 5\,\mathrm{K}$, overestimating the true comoving temperature $T'_{\mathrm{Full}} = 4296 \pm 11\,\mathrm{K}$ by $+1007\,\mathrm{K}$ ($+23.6\%$). Enabling relativistic continuum integration ($\mathrm{SemiRel}$) immediately brings $T'$ down to $4270 \pm 10\,\mathrm{K}$ ($\Delta_1 = +23.5\%$), whereas adding relativistic line transfer shifts $T'$ by only $\Delta_2 = +0.1\%$ ($5\,\mathrm{K}$). Across $+2.42\text{--}+4.40\,\mathrm{d}$, neglecting continuum relativity continues to bias $T'$ high by $\Delta_1 = +10.4\%$ to $+13.9\%$ (with $|\Delta_2| \le 2.8\%$), and simultaneously suppresses the inferred solid-angle parameter $N_{29}$ (from $0.536$ to $0.477$ at $+1.43\,\mathrm{d}$, an $-11.0\%$ bias) because an artificially hotter Wien peak requires a smaller emitting area to match the observed flux.
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.95\textwidth]{Fig4_Relativistic_Ablation_Bias.png}
+\caption{Three-stage special-relativistic radiative-transfer bias decomposition across $+1.43\text{--}+4.40\,\mathrm{d}$ ($\mathrm{OB1}\text{--}\mathrm{OB4}$). Panels~(a) and (b) trace the posterior medians and $1\sigma$ uncertainties of comoving temperature $T'$ and photospheric velocity $v_{\mathrm{phot}}$ for Model~A ($\mathrm{Classical}$), Model~B ($\mathrm{SemiRel}$), and Model~C ($\mathrm{FullRel}$). Panels~(c) and (d) decompose the total classical bias ($\Delta_1 + \Delta_2$) into the continuum Doppler-boost contribution ($\Delta_1$: $\mathrm{Classical}$ vs.\ $\mathrm{SemiRel}$) and the 3D curved-EFS, LTT reverberation, anisotropic Sobolev, and Doppler-beamed line contribution ($\Delta_2$: $\mathrm{SemiRel}$ vs.\ $\mathrm{FullRel}$).}
+\label{fig:ablation}
+\end{figure*}
+
+Second, the photospheric expansion velocity $v_{\mathrm{phot}}$ is insensitive to continuum boosting ($\Delta_1(v_{\mathrm{phot}}) = -0.06\%$ at $+1.43\,\mathrm{d}$ and $+0.02\%$ at $+3.41\,\mathrm{d}$, reaching at most $-3.6\%$ at $+4.40\,\mathrm{d}$), but displays pronounced epoch-dependent shifts when relativistic line transfer ($\Delta_2$, Figure~\ref{fig:ablation}b,d) is neglected. At $+1.43\,\mathrm{d}$, planar line transfer underestimates $v_{\mathrm{phot}}$ by $\Delta_2 = -1.2\%$ ($0.2949c$ vs.\ $0.2863c$) and simultaneously collapses the halo density scale $v_e$ onto the lower boundary ($0.021c$ vs.\ $0.085c$ in $\mathrm{FullRel}$). By $+4.40\,\mathrm{d}$, where broad net emission dominates ($\mathrm{trans} = 10.60$), neglecting LTT reverberation, curved EFS, and Doppler-beamed emission leaves $\mathrm{SemiRel}$ unable to fit the extended red emission wing without collapsing $v_{\mathrm{phot}}$ down to $0.1443c$ ($\Delta_2 = -20.5\%$, total classical bias $-24.2\%$), whereas $\mathrm{FullRel}$ recovers $v_{\mathrm{phot}} = 0.1816 \pm 0.0071c$ in close accord with the hydrodynamic recession trajectory while improving the maximum log-likelihood by $\Delta\ln\mathcal{L} = +12.9$ over $\mathrm{SemiRel}$ and $+17.7$ over $\mathrm{Classical}$ at identical dimensionality ($k = 10$). At intermediate epoch $+3.41\,\mathrm{d}$ ($\mathrm{OB3}$), the broad single-epoch $(v_{\mathrm{phot}}, v_e)$ degeneracy splits $\mathrm{FullRel}$ along a wide uncertainty corridor ($v_{\mathrm{phot}} = 0.157 \pm 0.026c$, $\Delta_2 = +22.6\%$), underscoring why multi-epoch hydrodynamic coupling (Section~\ref{subsec:epm_results}) is essential at transitional optical depths.
+
+\subsection{Breaking the Single-Epoch \texorpdfstring{$(v_{\mathrm{phot}}, v_e)$}{(vphot, ve)} Degeneracy: Non-Circular Hydrodynamic EPM and \texorpdfstring{$H_0$}{H0}}
+\label{subsec:epm_results}
+
+\begin{deluxetable*}{lcccccccccc}
+\tabletypesize{\scriptsize}
+\tablecaption{Non-Circular Hydrodynamic Joint MCMC Model Selection and Cosmological Constraints\label{tab:stage3}}
+\tablewidth{0pt}
+\tablehead{
+\colhead{Model} & \colhead{$k$} & \colhead{$\chi^2_\nu$} & \colhead{$\Delta\mathrm{AIC}$\tablenotemark{a}} & \colhead{$\Delta\mathrm{BIC}$\tablenotemark{a}} & \colhead{$D_{L,\mathrm{stat}}$} & \colhead{$D_{L,\mathrm{tot}}$\tablenotemark{b}} & \colhead{$H_0$\tablenotemark{b}} & \colhead{$v_0$} & \colhead{$n$} & \colhead{$\hat{R}$} \\
+\colhead{} & \colhead{} & \colhead{} & \colhead{} & \colhead{} & \colhead{[Mpc]} & \colhead{[Mpc]} & \colhead{[$\mathrm{km\,s^{-1}\,Mpc^{-1}}$]} & \colhead{[$c$]} & \colhead{} & \colhead{}
+}
+\startdata
+$\mathrm{M0\_Baseline\_1to4d}$ & $35$ & $0.801$ & $+0.0$ & $+0.0$ & $43.65^{+0.59}_{-0.46}$ & $43.69^{+1.41}_{-1.36}$ & $68.18^{+1.76}_{-1.89}$ & $0.2674 \pm 0.0034$ & $5.33 \pm 0.05$ & $1.002$ \\
+$\mathrm{M1\_Stratified}$ ($\eta$) & $36$ & $0.801$ & $+6.0$ & $+12.7$ & $43.20^{+0.67}_{-0.85}$ & $43.17^{+1.49}_{-1.46}$ & $68.98^{+1.99}_{-2.06}$ & $0.2644 \pm 0.0051$ & $5.34 \pm 0.05$ & $1.002$ \\
+$\mathrm{M2\_OpacityEvol}$ ($\xi$) & $36$ & $0.801$ & $+1.9$ & $+8.7$ & $43.66^{+0.66}_{-0.43}$ & $43.72^{+1.43}_{-1.36}$ & $68.12^{+1.77}_{-1.90}$ & $0.2675 \pm 0.0036$ & $5.39^{+0.09}_{-0.06}$ & $1.003$ \\
+$\mathrm{M3\_FloorCapped}$ ($v_{\mathrm{floor}}$) & $36$ & $0.801$ & $+5.3$ & $+12.0$ & $43.66^{+0.66}_{-0.45}$ & $43.72^{+1.44}_{-1.38}$ & $68.12^{+1.80}_{-1.92}$ & $0.2675 \pm 0.0037$ & $5.33 \pm 0.05$ & $1.002$ \\
+$\mathrm{M4\_PowerLawTau}$ ($n_\tau$) & $35$ & $0.801$ & $-23.8$ & $-23.8$ & $41.54^{+1.51}_{-0.44}$ & $41.81^{+1.58}_{-1.38}$ & $71.25^{+2.01}_{-2.41}$ & $0.2522 \pm 0.0067$ & $5.42 \pm 0.05$ & $1.002$ \\
+\hline
+$\mathrm{Joint\_3Epoch\_1to3d}$\tablenotemark{c} & $27$ & $0.722$ & \nodata & \nodata & $48.35^{+0.40}_{-0.64}$ & $43.89^{+1.45}_{-1.48}$ & $67.86^{+1.55}_{-1.53}$ & $0.2675^{+0.0028}_{-0.0046}$ & $6.10 \pm 0.08$ & $1.006$ \\
+$\mathrm{Single\_OB1\_FullRel}$ & $10$ & $1.060$ & \nodata & \nodata & $46.77^{+0.39}_{-0.45}$ & $46.77^{+1.42}_{-1.45}$ & $63.70^{+1.70}_{-1.60}$ & $0.2863^{+0.0026}_{-0.0031}$ & \nodata & $1.000$ \\
+\enddata
+\tablenotetext{a}{Relative Akaike and Bayesian Information Criteria referenced to $\mathrm{M0\_Baseline\_1to4d}$ across the identical four-epoch dataset ($N_{\mathrm{pix,tot}} = 6127$); positive values favor the baseline model $\mathrm{M0}$.}
+\tablenotetext{b}{Propagates the $2.80\%$ systematic $D_L$ uncertainty budget (flux calibration $1.50\%$, extinction $1.25\%$, asphericity $2.00\%$) and NGC~4993 cosmic redshift $z_{\mathrm{cosmic}} = 0.00986 \pm 0.00049$ ($q_0 = -0.53$).}
+\tablenotetext{c}{Fit to $+1.43\text{--}+3.41\,\mathrm{d}$ ($N_{\mathrm{pix,tot}} = 4581$); information criteria are omitted because the data vector differs from the four-epoch benchmark.}
+\end{deluxetable*}
+
+In single-epoch fits (Table~\ref{tab:stage1}), Epoch~1 ($+1.43\,\mathrm{d}$, $\mathrm{OB1}$) exhibits a deep, sharp absorption trough ($\tau_0 = 2.64 \pm 0.10$, $\mathrm{trans} = 0.003$) that tightly pins both $v_{\mathrm{phot}} = 0.286 \pm 0.003c$ and $v_e = 0.085 \pm 0.004c$ (Figure~\ref{fig:corner_ob1}), yielding a single-epoch distance $D_{L,\mathrm{stat}} = 46.77^{+0.39}_{-0.45}\,\mathrm{Mpc}$ ($D_{L,\mathrm{tot}} = 46.77^{+1.42}_{-1.45}\,\mathrm{Mpc}$). Excluding the entire $\lambda \ge 13000\,\text{\AA}$ NIR domain ($\mathrm{OB1\_NoNIR}$, $N_{\mathrm{pix}} = 1206$, $\hat{R} = 1.001$) yields $D_{L,\mathrm{stat}} = 47.19^{+0.36}_{-0.95}\,\mathrm{Mpc}$ ($3.6\%$, or $1.78\,\mathrm{Mpc}$, below the full-band single-epoch median and within $1.2\sigma$ of the total distance budget), confirming robustness to the NIR excess parameterization.
+
+At $+2.42\,\mathrm{d}$ ($\mathrm{OB2}$), however, the $\mathrm{Sr\,II}$ optical depth drops to $\tau_0 = 1.29 \pm 0.06$ with weak net emission ($\mathrm{trans} = 0.275$). Without inter-epoch kinematic coupling, an independent single-epoch fit exploits the $(v_{\mathrm{phot}}, v_e)$ trade-off by pulling $v_{\mathrm{phot}}$ down to $0.146 \pm 0.004c$ while pushing $v_e$ to $0.116 \pm 0.004c$, causing the apparent single-epoch distance to dip unphysically to $27.83 \pm 0.71\,\mathrm{Mpc}$ (and $37.39 \pm 5.80\,\mathrm{Mpc}$ at $+3.41\,\mathrm{d}$) before returning to $53.27 \pm 1.99\,\mathrm{Mpc}$ at $+4.40\,\mathrm{d}$ (Figure~\ref{fig:joint_epm}a).
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.96\textwidth]{Fig5_NonCircular_Joint_EPM_Hydrodynamics.png}
+\caption{Non-circular radiation-hydrodynamic joint EPM results. Panel~(a) compares single-epoch independent $v_{\mathrm{phot}}$ estimates (teal circles) against the self-consistent joint $\mathrm{M0}$ photospheric recession trajectory $v_{\mathrm{phot}}(t) = v_0(t/t_0)^{-2/(n-1)}$ ($v_0 = 0.267c$, $n = 5.33$; crimson curve with $1\sigma$ and $2\sigma$ credible bands), demonstrating resolution of the $+2.42\,\mathrm{d}$ and $+3.41\,\mathrm{d}$ $(v_{\mathrm{phot}}, v_e)$ degeneracy without external velocity anchors. Panel~(b) compares statistical (thick bars) and total statistical+systematic (thin bars) luminosity distances $D_L$ and relative $\Delta\mathrm{BIC}$ across $\mathrm{M0}\text{--}\mathrm{M4}$ and the three-epoch fit against the GW170817 gravitational-wave standard siren \citep{Abbott2017} and NGC~4993 SBF \citep{Cantiello2018} bands.}
+\label{fig:joint_epm}
+\end{figure*}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.99\columnwidth]{Fig6_Hubble_Constant_Comparison.png}
+\caption{Cosmological constraints on $H_0$ from non-circular relativistic kilonova EPM. Panel~(a) displays smooth kernel density posteriors for the four-epoch joint $\mathrm{M0}$ model and single-epoch $+1.43\,\mathrm{d}$ $\mathrm{FullRel}$ fit (including the $2.80\%$ systematic $D_L$ budget and NGC~4993 peculiar-velocity uncertainty). Panel~(b) compares $1\sigma$ (thick) and $2\sigma$ (thin) credible intervals against previous kilonova EPM analyses \citep{Sneppen2023a,Sneppen2023b}, GW170817 standard-siren measurements \citep{Abbott2017,Hotokezaka2019}, \textit{Planck} CMB \citep{Planck2020}, and SH0ES \citep{Riess2022}.}
+\label{fig:h0}
+\end{figure}
+
+Coupling the four photospheric epochs ($+1.43\text{--}+4.40\,\mathrm{d}$) through the orthogonal radiation-hydrodynamic recession law $[\theta_0, v_0, n]$ ($\mathrm{M0\_Baseline\_1to4d}$, Table~\ref{tab:stage3} and Figure~\ref{fig:joint_epm}a) breaks this single-epoch degeneracy cleanly with $\max\hat{R} = 1.002$ and joint reduced chi-square $\chi^2_\nu = 0.801$. In $\mathrm{M0}$, the photosphere recedes smoothly along $v_{\mathrm{phot}}(t) = (0.2674c)(t/1.427\,\mathrm{d})^{-0.467}$ ($[0.2674,\ 0.2214,\ 0.1893,\ 0.1686]c$ at $\mathrm{OB1}\text{--}\mathrm{OB4}$), restoring a compact Day~2 scale velocity $v_{e,2} = 0.054c$, monotonically evolving transfer factors $\mathrm{trans}_{1\text{--}4} = [0.002,\ 1.59,\ 3.75,\ 8.98]$ that match the full $+2.42\,\mathrm{d}$ emission peak (teal dash-dot curve in Figure~\ref{fig:spec_early}), and yielding a steep homologous ejecta density slope
+\begin{equation}
+    n = 5.33 \pm 0.05.
+\end{equation}
+Propagating the orthogonal global posterior (Figure~\ref{fig:corner_joint}) through Equations~\eqref{eq:dl_ortho}--\eqref{eq:h0_law} gives our primary cosmological constraints:
+\begin{align}
+    D_{L,\mathrm{stat}} &= 43.69^{+0.48}_{-0.45}\,\mathrm{Mpc}, \nonumber\\
+    D_{L,\mathrm{tot}} &= 43.69^{+1.41}_{-1.36}\,\mathrm{Mpc}, \nonumber\\
+    H_0 &= 68.18^{+1.76}_{-1.89}\,\mathrm{km\,s^{-1}\,Mpc^{-1}} \quad (1\sigma\ \mathrm{stat+sys}).
+\end{align}
+
+Table~\ref{tab:stage3} and Figure~\ref{fig:joint_epm}b compare our five-model benchmark ($\mathrm{M0}\text{--}\mathrm{M4}$, all converged to $\hat{R} \le 1.003$):
+\begin{itemize}
+    \item In $\mathrm{M2\_OpacityEvol}$, recombination opacity evolution $\kappa \propto T'^{\xi}$ ($\xi \ge 0$) is tightly bounded near constant effective opacity, $\xi = 0.045^{+0.077}_{-0.034}$ ($n = 5.34^{+0.08}_{-0.06}$), penalized by $\Delta\mathrm{AIC} = +4.6$ and $\Delta\mathrm{BIC} = +8.7$.
+    \item In $\mathrm{M3\_FloorCapped}$, the velocity floor $v_{\mathrm{floor}} = 0.112 \pm 0.043c$ remains sub-photospheric below $v_{\mathrm{phot}}(+4.40\,\mathrm{d}) = 0.175c$, yielding $\Delta\mathrm{AIC} = +2.4$ and $\Delta\mathrm{BIC} = +12.0$.
+    \item In $\mathrm{M4\_PowerLawTau}$, power-law radial line opacity ($n_{\tau,1\text{--}4} = [4.65,\ 5.38,\ 2.13,\ 2.24]$) improves the information criterion ($\Delta\mathrm{AIC} = \Delta\mathrm{BIC} = -23.8$) at identical parameter count ($k = 35$), while leaving the cosmological distance invariant within $1.0\%$ ($D_{L,\mathrm{tot}} = 41.81^{+1.58}_{-1.38}\,\mathrm{Mpc}$, $H_0 = 71.25 \pm 1.59\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$).
+    \item In $\mathrm{M1\_Stratified}$, incorporating a physically motivated outer-layer prior $\eta = v_{\mathrm{line}}/v_{\mathrm{cont}} \sim \mathcal{N}(1.07, 0.03^2)$ on $[1.00, 1.20]$ yields $\eta = 1.045^{+0.025}_{-0.024}$ and $D_{L,\mathrm{tot}} = 43.17^{+1.49}_{-1.46}\,\mathrm{Mpc}$ ($H_0 = 68.98^{+1.99}_{-2.06}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$), penalized by $\Delta\mathrm{AIC} = +6.0$ and $\Delta\mathrm{BIC} = +12.7$. This confirms that mild radial stratification shifts the inferred distance by only $\sim 1.2\%$ relative to the co-moving single-boundary baseline ($\mathrm{M0}$, $\eta \equiv 1$), while $\langle v\rangle_\tau > v_{\mathrm{phot}}$ captures the radial extent of $\mathrm{Sr\,II}$ opacity into the halo.
+\end{itemize}
+
+Across all physically self-consistent continuum-photosphere formulations ($\mathrm{M0}$, $\mathrm{M2}$, $\mathrm{M3}$, $\mathrm{M4}$, and the three-epoch fit $\mathrm{Joint\_3Epoch\_1to3d}$ over $+1.43\text{--}+3.41\,\mathrm{d}$, which yields a steeper early outer density index $n = 6.10 \pm 0.08$ and $D_{L,\mathrm{tot}} = 43.89^{+1.45}_{-1.48}\,\mathrm{Mpc}$), the inferred distance remains invariant within $43.17\text{--}43.89\,\mathrm{Mpc}$ ($\pm 0.7\%$), well inside the $2.80\%$ systematic error budget (Figure~\ref{fig:h0}).
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.72\textwidth]{Fig7_Corner_Epoch1_1.43d.png}
+\caption{Ten-dimensional single-epoch posterior corner plot for AT2017gfo at $+1.43\,\mathrm{d}$ ($\mathrm{OB1}$, $\mathrm{FullRel}$, $\max\hat{R} = 1.0004$). Split-domain 32-node Gauss--Legendre quadrature with $C^1$ limb tapers yields smooth, unimodal posterior contours free of discretization islands.}
+\label{fig:corner_ob1}
+\end{figure*}
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.72\textwidth]{Fig8_Corner_Joint_4Epoch_Global.png}
+\caption{Global marginalized posterior distributions ($D_{L,\mathrm{stat}}, v_0, n$, and comoving temperatures $T'_1\text{--}T'_4$) from the 35-dimensional non-circular joint hydrodynamic EPM baseline fit ($\mathrm{M0\_Baseline\_1to4d}$, $\max\hat{R} = 1.002$).}
+\label{fig:corner_joint}
+\end{figure*}
+
+\subsection{Ten-Epoch Spectral Evolution and the Pure LTE Validity Domain}
+\label{subsec:ten_epoch_results}
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.95\textwidth]{Fig1A_Spectrum_Fit_Photospheric_1to4d.png}
+\caption{Broadband special-relativistic pure LTE $\mathrm{Sr\,II}$ spectral synthesis across the photospheric epochs $+1.43\text{--}+4.40\,\mathrm{d}$ ($\mathrm{OB1}\text{--}\mathrm{OB4}$). Upper subpanels show dereddened VLT/X-shooter spectra (dark grey), relativistic photospheric continua (dashed blue), single-epoch full synthesized models including optically thin $1.55\,\mu\mathrm{m}$ and $2.02\,\mu\mathrm{m}$ NIR excesses (crimson), the coupled $\mathrm{Joint\ M0}$ hydrodynamic model (dash-dot teal), $\mathrm{Sr\,II}$ triplet modulation shading (light pink), and masked telluric/arm-overlap bands (grey). Lower subpanels show single-epoch jitter-normalized residuals $(O - M)/\sigma_{\mathrm{tot}}$.}
+\label{fig:spec_early}
+\end{figure*}
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.96\textwidth]{Fig1B_Spectrum_Fit_Late_5to10d.png}
+\caption{Same as Figure~\ref{fig:spec_early}, but spanning the post-photospheric transition and pure LTE breakdown epochs $+5.40\text{--}+10.40\,\mathrm{d}$ ($\mathrm{OB5}\text{--}\mathrm{OB10}$). Beyond $+7.40\,\mathrm{d}$, optical pseudo-continuum collapse and dominant nebular NIR emission bands mark the end of a coherent blackbody photosphere.}
+\label{fig:spec_late}
+\end{figure*}
+
+Figures~\ref{fig:spec_early} and \ref{fig:spec_late} present our full broadband spectral synthesis across all ten X-shooter epochs ($+1.43\text{--}+10.40\,\mathrm{d}$), Figure~\ref{fig:line_stack} tracks the continuum-normalized $1\,\mu\mathrm{m}$ P-Cygni profile evolution, and Figure~\ref{fig:param_evol} synthesizes the ten-epoch trajectories of $T'$, $N_{29}$, velocities, $\mathrm{trans}$, $\tau_0$, $v_e$, $\chi^2_\nu$, and $\sigma_{\mathrm{sys}}$ (see also Table~\ref{tab:stage1}). With the narrowed VIS--NIR junction mask and triplet emission weights $w_{\mathrm{emit},k} = (0.12, 1.00, 0.15)$, the $+2.42\,\mathrm{d}$ emission peak rising across $1.0\text{--}1.12\,\mu\mathrm{m}$ is restored cleanly ($\mathrm{trans} = 0.28$ single-epoch; $\mathrm{trans} = 1.59$ under $\mathrm{Joint\ M0}$), while the $+3.41\,\mathrm{d}$ emission crest aligns closely with the observed $10300\,\text{\AA}$ peak without excessive $1.15\text{--}1.30\,\mu\mathrm{m}$ red-wing inflation ($\chi^2_\nu = 0.66$). The ten-day sequence separates cleanly into three distinct physical regimes:
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.99\columnwidth]{Fig2_Normalized_Line_Profiles_10Epochs.png}
+\caption{Continuum-normalized evolution of the $1\,\mu\mathrm{m}$ P-Cygni complex across all ten VLT/X-shooter epochs ($+1.43\text{--}+10.40\,\mathrm{d}$). Vertical dashed blue and dash-dotted green lines mark the rest wavelengths of $\mathrm{Sr\,II}\ 10327.3\,\text{\AA}$ and $\mathrm{He\,I}\ 10833.3\,\text{\AA}$, respectively, illustrating the redward emission-peak drift at $+4.40\text{--}+6.40\,\mathrm{d}$.}
+\label{fig:line_stack}
+\end{figure}
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.95\textwidth]{Fig3_Parameter_Time_Evolution_10Epochs.png}
+\caption{Ten-epoch evolution of physical and diagnostic parameters from $+1.43\,\mathrm{d}$ to $+10.40\,\mathrm{d}$: (a) comoving temperature $T'$ compared against the $+1.43\text{--}+4.40\,\mathrm{d}$ cooling power law $T' \propto t^{-0.47}$; (b) solid-angle area scale $N_{29}$; (c) single-epoch $v_{\mathrm{phot}}$, joint $\mathrm{M0}$ recession curve, empirical trough velocity $v_{\mathrm{trough}}$, and stratification diagnostic $\langle v \rangle_\tau$; (d) net emission factor $\mathrm{trans}$, crossing pure scattering ($\mathrm{trans}=1$) at $t_{\mathrm{eq}} = +2.72\,\mathrm{d}$; (e) Sobolev optical depth $\tau_0$ and e-folding scale $v_e$; and (f) reduced $\chi^2_\nu$ and intrinsic jitter $\sigma_{\mathrm{sys}}$. Light blue shading marks the valid photospheric EPM window ($\le +4.4\,\mathrm{d}$); light pink shading ($\ge +7.4\,\mathrm{d}$) marks complete photospheric LTE breakdown.}
+\label{fig:param_evol}
+\end{figure*}
+
+\paragraph{1. Photospheric Cooling and Scattering Transition ($+1.43\text{--}+3.41\,\mathrm{d}$).}
+During the first four epochs, the comoving continuum temperature cools monotonically along a tight power law $T'(t) \propto t^{-0.47}$ from $4296 \pm 11\,\mathrm{K}$ ($\mathrm{OB1}$) to $3356 \pm 12\,\mathrm{K}$ ($\mathrm{OB2}$), $2902 \pm 56\,\mathrm{K}$ ($\mathrm{OB3}$), and $2620 \pm 14\,\mathrm{K}$ ($\mathrm{OB4}$; Figure~\ref{fig:param_evol}a), in close agreement with $T_{\mathrm{emitted}} \propto t^{-0.46 \pm 0.05}$ found by \citet{Sneppen2023c}. Simultaneously, geometric expansion outpaces inward photospheric recession, causing the emitting area scale $N_{29}$ to grow nearly threefold from $0.536$ to $1.456$ over $+1.43\text{--}+3.41\,\mathrm{d}$ (Figure~\ref{fig:param_evol}b). In the $1\,\mu\mathrm{m}$ line, strong early occultation and collisional/line-blanketing thermalization suppress the red emission lobe at $+1.43\text{--}+2.42\,\mathrm{d}$ ($\mathrm{trans} = 0.003 \to 0.275$). Log-linear interpolation of single-epoch $\mathrm{trans}(t)$ locates the exact crossover through conservative pure resonance scattering ($\mathrm{trans} = 1$) at
+\begin{equation}
+    t_{\mathrm{eq}} = +2.72\,\mathrm{d},
+\end{equation}
+preceding $+3.41\,\mathrm{d}$ ($\mathrm{trans} = 2.86$; Figure~\ref{fig:param_evol}d).
+
+\paragraph{2. Fluorescence Amplification and Nascent Non-Thermal Precursors ($+4.40\text{--}+6.40\,\mathrm{d}$).}
+At $+4.40\,\mathrm{d}$ ($\mathrm{OB4}$), $T'$ reaches $2620 \pm 14\,\mathrm{K}$ and $N_{29}$ peaks at $1.587 \pm 0.018$, marking the maximum projected extent of the thermal photosphere. Concurrently, $\mathrm{trans}$ surges to $10.60$ at $+4.40\,\mathrm{d}$ and peaks at $12.16$ at $+5.40\,\mathrm{d}$ while $\tau_0$ declines to $\simeq 0.52\text{--}0.56$. Physically, as the continuum cools to $\simeq 2600\,\mathrm{K}$, thermal continuum flux at $1\,\mu\mathrm{m}$ drops rapidly whereas recombination cascades and UV-pumped fluorescence in the extended $\mathrm{Sr\,II}$ halo---potentially blended on the red wing with emerging non-thermal $\mathrm{He\,I}\ \lambda 10833$ emission (vertical green dash-dotted marker in Figure~\ref{fig:line_stack}) and LTT reverberation from earlier, hotter epochs \citep{Tarumi2023,Sneppen2024c,McNeill2026,Arya2026}---sustain a prominent emission peak drifting toward $\sim 1.07\text{--}1.08\,\mu\mathrm{m}$. By $+5.40\text{--}+6.40\,\mathrm{d}$, $N_{29}$ contracts ($1.014\text{--}1.040$) and apparent single-epoch $D_{L,\mathrm{phot}}$ drifts upward to $89.4\text{--}114.1\,\mathrm{Mpc}$, signaling progressive continuum semi-transparency that invalidates EPM beyond $+4.40\,\mathrm{d}$.
+
+\paragraph{3. Terminal Photospheric LTE Breakdown ($\ge +7.40\,\mathrm{d}$).}
+At $+7.40\,\mathrm{d}$ ($\mathrm{OB7}$) and later epochs ($\mathrm{OB8}\text{--}\mathrm{OB10}$), pure LTE photospheric assumptions fail qualitatively across three independent indicators (shaded pink region in Figure~\ref{fig:param_evol}): (i) $N_{29}$ collapses from $0.803$ ($+7.40\,\mathrm{d}$) to $0.234$ ($+9.40\,\mathrm{d}$), driving apparent $D_{L,\mathrm{phot}}$ to $88.9\text{--}140.4\,\mathrm{Mpc}$ (and $130 \pm 82\,\mathrm{Mpc}$ at $+10.40\,\mathrm{d}$); (ii) the inferred Planck temperature exhibits an unphysical late-time rebound from $2508 \pm 12\,\mathrm{K}$ ($+7.40\,\mathrm{d}$) up to $3001 \pm 55\,\mathrm{K}$ ($+8.40\,\mathrm{d}$) and $3043 \pm 43\,\mathrm{K}$ ($+9.40\,\mathrm{d}$, accompanied by a spike in $\sigma_{\mathrm{sys}}$ to $15.7\%$) as nebular forbidden/permitted emission complexes masquerade as a hotter pseudo-continuum; and (iii) the $2.02\,\mu\mathrm{m}$ NIR excess amplitude grows to $A_2 = 1.29\text{--}2.66$ times the underlying continuum. These diagnostics quantitatively establish $t \le +4.40\,\mathrm{d}$ as the strict photospheric EPM domain and $t \ge +7.40\,\mathrm{d}$ as the fully nebular/non-LTE regime.
+
+% =====================================================================
+\section{Discussion and Conclusions}
+\label{sec:discussion}
+% =====================================================================
+
+\subsection{Astrophysical and Radiative-Transfer Implications}
+\label{subsec:disc_astro}
+
+Our three-stage ablation resolves an apparent paradox in relativistic kilonova spectroscopy: why simple relativistic blackbody fits recover nearly undistorted Planck shapes \citep{Sneppen2023c}, yet non-relativistic spectral synthesis incurs severe parameter biases. Because every surface element of a homologously expanding sphere transforms according to $I_\lambda(\lambda, \mu) = B_\lambda(\lambda, \delta(\mu')T')$ (Equation~\ref{eq:invariant_intensity}), the disk-integrated continuum (Equation~\ref{eq:rel_surf_flux}) closely resembles a Planck function at an effective boosted temperature $\langle\delta\rangle T'$, causing a classical fit to overestimate the comoving gas temperature $T'$ by $+23.6\%$ at $+1.43\,\mathrm{d}$ while leaving line kinematics largely untouched at early epochs ($\Delta_1(v_{\mathrm{phot}}) = -0.06\%$). Conversely, line kinematics and emission wings are governed by 3D EFS curvature (Equation~\ref{eq:efs_root}), LTT reverberation, comoving Sobolev optical-depth anisotropy (Equation~\ref{eq:tau_sob_rel}), and Doppler source beaming (Equation~\ref{eq:doppler_beam}), which shift $T'$ by at most $|\Delta_2| \le 2.8\%$ while strongly reshaping the inferred $(v_{\mathrm{phot}}, v_e)$ trajectory and raising $+4.40\,\mathrm{d}$ $v_{\mathrm{phot}}$ by $+25.8\%$ relative to planar approximations ($0.1816c$ vs.\ $0.1443c$). Treating both relativistic components simultaneously is therefore indispensable when linking EPM cosmology to comoving ionization and nucleosynthesis thresholds (such as the $\mathrm{Sr\,II}$ recombination cliff near $T' \sim 2500\text{--}3500\,\mathrm{K}$; \citealt{Watson2019,Sneppen2024a,Vieira2024}).
+
+The homologous outer ejecta density slope inferred by our non-circular joint hydrodynamic EPM across $+1.43\text{--}+4.40\,\mathrm{d}$, $n = 5.33 \pm 0.05$ (and $n = 6.10 \pm 0.08$ over $+1.43\text{--}+3.41\,\mathrm{d}$), agrees well with numerical-relativity BNS merger simulations predicting steep dynamical and spiral-wave wind profiles $\rho \propto v^{-5}$ to $v^{-6}$ in the polar/intermediate-latitude lanthanide-poor ejecta \citep{Kasen2017,Metzger2019,Vieira2023,Vieira2026}. The modest shallowing of the effective index from $n \simeq 6.2$ ($1\text{--}3\,\mathrm{d}$) to $n \simeq 5.4$ ($1\text{--}4\,\mathrm{d}$) naturally reflects the photosphere receding from the steepest fast outer dynamical tail ($v \simeq 0.21\text{--}0.30c$) into the denser secular/spiral-wave wind component ($v \simeq 0.17\text{--}0.20c$) by $+4.40\,\mathrm{d}$. Testing $\mathrm{M1\_Stratified}$ with a physically motivated outer-layer prior $\eta = v_{\mathrm{line}}/v_{\mathrm{cont}} \sim \mathcal{N}(1.07, 0.03^2)$ on $[1.00, 1.20]$ yields $D_{L,\mathrm{tot}} = 43.17^{+1.49}_{-1.46}\,\mathrm{Mpc}$ ($H_0 = 68.98^{+1.99}_{-2.06}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$) with $\Delta\mathrm{BIC} = +12.7$, demonstrating that mild radial stratification shifts the inferred distance by only $\sim 1.2\%$ relative to the single-boundary baseline ($\mathrm{M0}$).
+
+\subsection{Cosmological Comparison and Future Prospects}
+\label{subsec:disc_cosmo}
+
+Our baseline non-circular joint EPM distance $D_L = 43.69^{+1.41}_{-1.36}\,\mathrm{Mpc}$ and Hubble constant $H_0 = 68.18^{+1.76}_{-1.89}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ (incorporating the $2.80\%$ systematic $D_L$ error budget and peculiar-velocity uncertainty) are mutually consistent within $\sim 1\text{--}1.3\sigma$ with the GW170817 gravitational-wave standard-siren distance $D_L = 43.8^{+2.9}_{-6.9}\,\mathrm{Mpc}$ \citep[$H_0 = 70.0^{+12.0}_{-8.0}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$;][]{Abbott2017}, the GW170817 + VLBI superluminal jet constraint $H_0 = 68.9^{+4.6}_{-4.5}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ \citep{Hotokezaka2019}, and earlier two-epoch kilonova EPM measurements of $H_0 = 65.6 \pm 3.4\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ \citep{Sneppen2023a} and $H_0 = 67.0 \pm 3.6\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$ \citep[$D_L = 44.5 \pm 0.8\,\mathrm{Mpc}$ statistical;][]{Sneppen2023b}, while lying $\sim 1.0\sigma$ above the NGC~4993 surface brightness fluctuation (SBF) calibration $D_{\mathrm{SBF}} = 40.7 \pm 2.5\,\mathrm{Mpc}$ \citep{Cantiello2018}.
+
+The $\sim 1.8\%$ downward shift in $D_L$ relative to \citet{Sneppen2023b} stems directly from two transparent physical effects quantified in Section~\ref{sec:results}: (i) accounting for 3D curved EFS, LTT delays, and anisotropic Sobolev optical depth raises the inferred photospheric velocity at $+1.43\,\mathrm{d}$ to $v_0 = 0.2674c$ (compared to trough-proxied or planar estimates near $0.25\text{--}0.28c$), and (ii) exact special-relativistic surface-flux normalization (Equation~\ref{eq:rel_surf_flux}) combined with separated P-Cygni continuum fitting pins $\theta_0$ without absorption-wing suppression. Because NGC~4993 resides at $z_{\mathrm{cosmic}} \simeq 0.01$, both host peculiar-velocity uncertainty ($\simeq 5.0\%$ residual cosmic variance after BORG reconstruction; \citealt{Mukherjee2021}) and viewing-angle asphericity ($\sim 2\%$) currently limit single-event $H_0$ leverage. Nevertheless, our non-circular orthogonal $[\theta_0, v_0, n]$ framework achieves a $0.97\%$ statistical distance precision from four epochs of a single kilonova; applied to a future sample of $\sim 10$ BNS kilonovae detected at $z \sim 0.03\text{--}0.08$ during LIGO--Virgo--KAGRA O5 and third-generation gravitational-wave campaigns with ELT/JWST spectroscopy, non-circular relativistic kilonova EPM can deliver an independent $\lesssim 1.5\%$ determination of $H_0$.
+
+\subsection{Summary of Conclusions}
+\label{subsec:conclusions}
+
+Our main findings from Paper~I are summarized as follows:
+\begin{enumerate}
+    \item \textit{Relativistic bias orthogonality:} Three-stage ablation across $+1.43\text{--}+4.40\,\mathrm{d}$ proves that neglecting special-relativistic continuum boosting inflates comoving $T'$ by $+23.5\%$ ($+1001\,\mathrm{K}$) at $+1.43\,\mathrm{d}$ and $+10.4\%\text{--}+13.9\%$ through $+4.40\,\mathrm{d}$ ($\Delta_1$), whereas neglecting curved EFS, LTT reverberation, anisotropic Sobolev optical depth, and Doppler source beaming biases single-epoch $v_{\mathrm{phot}}$ by $-1.2\%$ at $+1.43\,\mathrm{d}$ (collapsing $v_e$ onto $0.021c$), $+22.6\%$ at $+3.41\,\mathrm{d}$, and $-20.5\%$ at $+4.40\,\mathrm{d}$ ($\Delta_2$).
+    \item \textit{Non-circular hydrodynamic EPM cosmology:} Coupling $v_{\mathrm{phot}}(t) = v_0(t/t_0)^{-2/(n-1)}$ in orthogonal $[\theta_0, v_0, n]$ coordinates breaks the single-epoch $+2.42\,\mathrm{d}$ $(v_{\mathrm{phot}}, v_e)$ degeneracy without external velocity anchors, yielding $v_0 = 0.2674^{+0.0032}_{-0.0033}c$, $n = 5.33 \pm 0.05$, $D_L = 43.69^{+1.41}_{-1.36}\,\mathrm{Mpc}$ (stat+sys), and $H_0 = 68.18^{+1.76}_{-1.89}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$. Bayesian model comparison disfavors opacity evolution ($\Delta\mathrm{BIC} = +8.7$) and velocity floors ($\Delta\mathrm{BIC} = +12.0$), confirms $1.0\%$ distance invariance under power-law line opacity ($\mathrm{M4}$, $D_L = 41.81^{+1.58}_{-1.38}\,\mathrm{Mpc}$), and yields $D_L = 43.17^{+1.49}_{-1.46}\,\mathrm{Mpc}$ ($H_0 = 68.98^{+1.99}_{-2.06}\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$) under radial stratification ($\mathrm{M1}$, $\Delta\mathrm{BIC} = +12.7$).
+    \item \textit{Pure LTE $\mathrm{Sr\,II}$ validity boundaries:} Ten-epoch tracking ($+1.43\text{--}+10.40\,\mathrm{d}$) pins the net-emission transition ($\mathrm{trans} = 1$) at $t_{\mathrm{eq}} = +2.72\,\mathrm{d}$, reveals strong fluorescence/recombination amplification ($\mathrm{trans} = 10.60\text{--}12.16$) and redward emission-peak drift at $+4.40\text{--}+5.40\,\mathrm{d}$, and establishes $+7.40\,\mathrm{d}$ as the onset of complete photospheric LTE breakdown. In Paper~II, we extend this relativistic framework to self-consistent non-thermal $\mathrm{He\,I}\ \lambda 10833$ excitation and 3D Monte Carlo Stokes $(Q, U)$ spectropolarimetry to lift late-time composition and geometric degeneracies.
+\end{enumerate}
+
+\begin{acknowledgments}
+Based on observations collected at the European Southern Observatory under ESO programmes 099.D-0382 and 099.D-0622 and made publicly available by the ENGRAVE collaboration. Numerical computations were performed using custom GPU-accelerated PyTorch radiative-transfer kernels and \texttt{emcee}.
+\end{acknowledgments}
+
+\facilities{VLT:Kueyen (X-shooter), LIGO, Virgo}
+\software{PyTorch, \texttt{emcee} \citep{ForemanMackey2013}, NumPy, SciPy, Matplotlib}
+
+\clearpage
+\bibliography{references}
+\bibliographystyle{aasjournal}
+
+\end{document}

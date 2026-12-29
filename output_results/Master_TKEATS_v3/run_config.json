@@ -1,0 +1,12 @@
+{
+  "mode": "hydro",
+  "epochs": "1to4",
+  "ell": 1.0,
+  "tellmask": false,
+  "n_p": 128,
+  "n_grid": 640,
+  "vmax_OB2_upper": 0.65,
+  "gl_weight_sum": 0.9999999999999999,
+  "device": "cuda",
+  "timestamp": "2026-12-26 08:59:22"
+}
